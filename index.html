@@ -177,6 +177,8 @@ form.add{display:grid;gap:8px;margin-bottom:14px}
 .prompt .row button{min-height:38px;font-size:14px}
 #pipTop{display:flex;flex:none;width:30px;height:30px;overflow:visible}
 .rec:not(.live) #tring{opacity:0}
+details.set{border-top:1px solid var(--line);padding:12px 0}details.set summary{font:600 17px Fredoka;cursor:pointer;list-style:none;display:flex;justify-content:space-between}details.set summary::after{content:"›";transform:rotate(90deg);color:var(--mute)}details.set:not([open]) summary::after{transform:none}details.set summary::-webkit-details-marker{display:none}
+.clog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:4px 0;border-bottom:1px solid var(--line)}
 .foot{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 20px}
 @media(max-width:380px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.m{grid-template-columns:5.8em minmax(0,1fr) 4.2em;font-size:14px}.rec{width:112px;height:112px}.pill{padding:5px 8px}}
 </style>
@@ -187,7 +189,7 @@ form.add{display:grid;gap:8px;margin-bottom:14px}
   <span class="pill" title="Day streak"><svg width="15" height="17" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 0c1 3.5 6 5.5 6 10.5A6 6 0 0 1 2 10.5C2 7.5 4 6 4.5 4c1 1.5 1.2 2.6 1.2 3.6C7.2 6 8.4 3.6 8 0z" fill="#f6c25a"/></svg><span id="streak">0</span></span>
   <span class="pill" title="Today's takes"><span id="goaltxt">0/3</span></span>
   <button class="icon" id="themeBtn" aria-label="Switch day or night"></button>
-  <button class="pill" id="tokBtn" aria-label="Today's AI token use"><svg width="18" height="18" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="tokRing" cx="18" cy="18" r="14" fill="none" stroke="var(--sage)" stroke-width="6" stroke-dasharray="0 88" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><span id="tokTxt">0</span></button>
+  <button class="icon" id="tokBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 
 <main class="app">
@@ -296,25 +298,34 @@ form.add{display:grid;gap:8px;margin-bottom:14px}
   <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg>Learn</a>
 </div></nav>
 
-<div class="veil" id="veil"><div class="sheet" role="dialog" aria-label="AI token use">
-  <div class="row" style="justify-content:space-between"><h3>Today's AI use</h3><button class="ghost" id="sheetClose">Close</button></div>
-  <p class="disp" style="font-size:28px;margin:10px 0 2px" id="tokBig">0 of 30,000</p>
-  <p class="small" id="tokNote"></p>
-  <div class="bars7" id="bars7"></div><div class="bars7l" id="bars7l"></div>
-  <h4 style="margin-top:16px">Daily budget</h4>
-  <div class="row" id="budBtns" style="margin-top:8px"></div>
-  <label class="toggle"><input type="checkbox" id="overOk"> Allow going over budget today</label>
-  <label class="toggle"><input type="checkbox" id="autoCoach"> Ask the AI coach automatically after every practice take</label>
-  <h4 style="margin-top:16px">AI connection</h4>
-  <p class="small">The AI coach and role-plays need your own Anthropic API key. It stays on this phone and is sent only to Anthropic. Usage is billed to your Anthropic Console account, separate from your Claude plan. Scores, tone checks, streaks and progress work without it.</p>
+<div class="veil" id="veil"><div class="sheet" role="dialog" aria-label="Settings">
+  <div class="row" style="justify-content:space-between"><h3>Settings</h3><button class="ghost" id="sheetClose">Close</button></div>
+  <details class="set" open><summary>AI coach</summary>
+  <p class="small">The AI coach, role-plays and fresh prompts use your own Anthropic API key. It stays on this phone and goes only to Anthropic. Scores, tone checks, streaks and progress are free.</p>
   <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..." style="margin-top:6px">
   <div class="row" style="margin-top:8px"><select id="model" style="flex:1 1 160px"><option value="claude-haiku-5-5">Haiku 5.5 (cheapest, default)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (sharper)</option><option value="claude-opus-5-5">Opus 5.5 (best, priciest)</option></select><button class="soft" id="keySave">Save</button></div>
   <p class="small" id="keyState"></p>
-  <h4 style="margin-top:16px">Bring over your old progress</h4>
+  <label class="toggle"><input type="checkbox" id="autoCoach"> Ask the coach automatically after every take</label>
+  </details>
+  <details class="set"><summary>Usage and cost</summary>
+  <p class="small">Exact numbers from Anthropic for every AI call, priced at your model’s rates. Updates live.</p>
+  <div class="stat3" id="costGrid"></div>
+  <p class="small" id="costAll"></p>
+  <h4 style="margin-top:10px">Recent AI calls</h4>
+  <div id="callLog" class="small">None yet.</div>
+  <h4 style="margin-top:14px">Tokens, last 7 days</h4>
+  <p class="small" id="tokBig"></p><p class="small" id="tokNote"></p>
+  <div class="bars7" id="bars7"></div><div class="bars7l" id="bars7l"></div>
+  <h4 style="margin-top:14px">Daily limit</h4>
+  <div class="row" id="budBtns" style="margin-top:8px"></div>
+  <label class="toggle"><input type="checkbox" id="overOk"> Allow going over today</label>
+  <p class="small">Rough guide on Haiku: a coach review is about $0.001, a role-play about $0.005. The Anthropic Console shows your official bill.</p>
+  </details>
+  <details class="set"><summary>Bring over old progress</summary>
   <p class="small">In the old Claude version, tap "Copy my data" on the Progress tab, then paste it here.</p>
   <textarea id="importBox" rows="3" placeholder="Paste your data here"></textarea>
   <button class="ghost" id="importBtn" style="margin-top:6px">Import</button>
-  <p class="small">What costs tokens: the AI coach (about 1,500 per take), mock interviews and facilitation role-plays (about 5,000 to 12,000 each). Free: scores, tone checks, streaks, progress and the library. Counts come from Anthropic's real usage numbers. The budget is your own guardrail.</p>
+  </details>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -475,26 +486,31 @@ const usedToday=()=>P.tok[today()]||0;
 function addTokens(n){const d=today();P.tok[d]=(P.tok[d]||0)+n;const ks=Object.keys(P.tok).sort();while(ks.length>30)delete P.tok[ks.shift()];saveProfile();renderTok()}
 function budgetOk(){return usedToday()<P.budget||P.overDay===today()}
 function renderTok(){const u=usedToday(),b=P.budget,f=Math.min(u/b,1);const c=f>=1?'var(--bad)':f>.8?'var(--warn)':'var(--sage)';
- $('tokRing').setAttribute('stroke-dasharray',`${f*88} 88`);$('tokRing').setAttribute('stroke',c);$('tokTxt').textContent=`${fmtK(u)}/${fmtK(b)}`;
- $('tokBig').textContent=`${u.toLocaleString()} of ${b.toLocaleString()} tokens`;
+  $('tokBig').textContent=`${u.toLocaleString()} of ${b.toLocaleString()} tokens`;
  $('tokNote').textContent=f>=1?(P.overDay===today()?'Over budget, and you’ve allowed extra today.':'Budget reached for today. AI features rest until tomorrow unless you allow more below.'):f>.8?'Getting close to today’s budget.':`You’re well within range. That’s room for about ${Math.max(0,Math.floor((b-u)/1500))} coach requests or ${Math.max(0,Math.floor((b-u)/9000))} role-plays today.`;
  const days=[...Array(7)].map((_,i)=>addDays(today(),i-6)),mx=Math.max(b,...days.map(d=>P.tok[d]||0));
  $('bars7').innerHTML=days.map(d=>`<i class="${d===today()?'t':''}" style="height:${((P.tok[d]||0)/mx*100).toFixed(1)}%" title="${d}: ${P.tok[d]||0} tokens"></i>`).join('');
  $('bars7l').innerHTML=days.map(d=>{const [y,m,dd]=d.split('-').map(Number);return `<span>${new Date(y,m-1,dd).toLocaleDateString([], {weekday:'narrow'})}</span>`}).join('');
  $('budBtns').innerHTML=[[10000,'Light 10k'],[30000,'Normal 30k'],[60000,'Heavy 60k'],[120000,'Max 120k']].map(([v,l])=>`<button class="${P.budget===v?'pri':'ghost'}" data-bud="${v}">${l}</button>`).join('');
  $('overOk').checked=P.overDay===today();$('autoCoach').checked=!!P.autoCoach;
- const c7=days.reduce((a,d)=>a+(P.cost[d]||0),0);$('keyState').textContent=P.apiKey?`Connected. About $${(P.cost[today()]||0).toFixed(3)} today, $${c7.toFixed(2)} this week.`:'No key yet, so AI features are off.';$('model').value=P.model||'claude-haiku-5-5';$('apiKey').value=P.apiKey?'••••••••'+P.apiKey.slice(-4):''}
+ const c7=days.reduce((a,d)=>a+(P.cost[d]||0),0),c30=Object.values(P.cost).reduce((a,x)=>a+x,0),usd=x=>x<0.1?'$'+x.toFixed(4):'$'+x.toFixed(2);
+ $('costGrid').innerHTML=`<div><b>${usd(P.cost[today()]||0)}</b><span>today</span></div><div><b>${usd(c7)}</b><span>last 7 days</span></div><div><b>${usd(c30)}</b><span>last 30 days</span></div>`;
+ $('costAll').textContent=`All time: ${usd(P.costAll||0)} across ${(P.calls||0).toLocaleString()} AI calls.`;
+ $('callLog').innerHTML=(P.log||[]).length?(P.log||[]).slice(0,12).map(l=>`<div class="clog"><span>${esc(l.f)} · ${new Date(l.t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span><b>${usd(l.c)}</b><span>${l.i.toLocaleString()} in · ${l.o.toLocaleString()} out · ${esc((l.m||'').replace('claude-','').replace('-5-5',' 5.5'))}</span><span></span></div>`).join(''):'None yet.';$('keyState').textContent=P.apiKey?"Connected.":'No key yet, so AI features are off.';$('model').value=P.model||'claude-haiku-5-5';$('apiKey').value=P.apiKey?'••••••••'+P.apiKey.slice(-4):''}
 async function ask(input,opts={},json=false){
  if(!sample)throw {code:'no_ai'};if(!budgetOk())throw {code:'budget'};
  const inC=typeof input==='string'?input.length:input.reduce((a,m)=>a+m.content.length,0);
  lastUsage=null;const r=json?await sample.json(input,opts):await sample(input,opts);
  const outC=json?JSON.stringify(r||'').length:((r&&r.text)||'').length;
  if(lastUsage){const u=lastUsage,pr=PRICE[P.model]||PRICE['claude-haiku-5-5'],d=today();P.cost[d]=(P.cost[d]||0)+((u.input_tokens||0)*pr[0]+(u.output_tokens||0)*pr[1])/1e6;
-  const ks=Object.keys(P.cost).sort();while(ks.length>30)delete P.cost[ks.shift()];addTokens((u.input_tokens||0)+(u.output_tokens||0))}
+  const ks=Object.keys(P.cost).sort();while(ks.length>30)delete P.cost[ks.shift()];
+  const cc=((u.input_tokens||0)*pr[0]+(u.output_tokens||0)*pr[1])/1e6,txt=JSON.stringify(input);
+  const f=txt.includes('Score this role-play')?'Role-play scorecard':Array.isArray(input)?'Role-play reply':txt.includes('speaking-practice prompts')?'Fresh prompts':txt.includes('speaking coach')?'Coach review':'AI call';
+  P.costAll=(P.costAll||0)+cc;P.calls=(P.calls||0)+1;P.log=[{t:Date.now(),f,i:u.input_tokens||0,o:u.output_tokens||0,c:cc,m:P.model},...(P.log||[])].slice(0,30);addTokens((u.input_tokens||0)+(u.output_tokens||0))}
  else addTokens(Math.ceil((inC+outC)/4)+150);return r}
-function aiErr(e){if(e&&e.code==='budget'){toast('Today’s token budget is used up. Tap the token meter to adjust.');return}
+function aiErr(e){if(e&&e.code==='budget'){toast('Today’s token budget is used up. Adjust it in Settings.');return}
  if(e&&e.code==='not_granted'){sample=null;toast('AI wasn’t allowed, so I’ll stick to the free scores.');return}
- if(e&&e.code==='bad_key'){toast('Your API key was refused. Check it in the token meter.');return}
+ if(e&&e.code==='bad_key'){toast('Your API key was refused. Check it in Settings.');return}
  if(e&&e.code==='offline'){toast('No connection right now. Scores still work offline.');return}
  toast(e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':'The AI couldn’t answer this time.'+(e&&e.msg?' ('+e.msg.slice(0,80)+')':''))}
 
@@ -556,7 +572,7 @@ function pickPrompt(){const d=drill;if(REMIX[d.id]&&Math.random()<0.25){prompt=r
  const all=pool(d),seen=(P.seenP&&P.seenP[d.id])||[];let left=all.filter(x=>!seen.includes(x)&&x!==prompt);
  if(!left.length){P.seenP[d.id]=[];left=all.filter(x=>x!==prompt);if(sample&&budgetOk())freshPrompts(d,true)}
  prompt=rnd(left)||all[0];P.seenP=P.seenP||{};P.seenP[d.id]=[...((P.seenP[d.id])||[]),prompt].slice(-300);saveLocal();renderPrompt()}
-async function freshPrompts(d,quiet){if(!sample){toast('Add your API key in the token meter to get fresh AI prompts.');return}
+async function freshPrompts(d,quiet){if(!sample){toast('Add your API key in Settings to get fresh AI prompts.');return}
  const have=pool(d).slice(-40).join(' | ');
  try{const r=await ask(`Write 20 new, varied speaking-practice prompts for this drill. Drill: ${d.name}. Goal: ${d.goal}. Mix work, everyday life, opinions and fun. Each under 15 words, answerable in ${d.secs} seconds without research. Avoid these: ${have}. Reply with only JSON: {"prompts":["..."]}`,{},true);
   const ps=(r&&Array.isArray(r.prompts)?r.prompts:[]).map(x=>String(x).trim().slice(0,160)).filter(Boolean);
@@ -668,7 +684,7 @@ function renderFeedback(s,thinking){
  ${s.replay?`<div class="cmp"><div><b>${s.replay.words[0]} → ${s.replay.words[1]}</b><span>words</span></div><div><b>${s.replay.fillers[0]} → ${s.replay.fillers[1]}</b><span>fillers</span></div><div><b>${s.replay.score[0]} → ${s.replay.score[1]}</b><span>score</span></div></div>`:''}
  ${s.focus?`<div class="note ${s.focus.ok?'s':'x'}"><h4>Focus: ${esc(s.focus.name)} ${s.focus.ok?'✓':'· not yet'}</h4><p class="small">${s.focus.mastered?'Met twice in a row. Mastered! A new focus comes next.':`This take: ${s.focus.v} ${esc(METRIC[s.focus.metric].l)}${METRIC[s.focus.metric].band?'':`, target ${METRIC[s.focus.metric].low?'at most':'at least'} ${s.focus.target}`}.`}</p>${ai&&ai.focusNote?`<p>${esc(ai.focusNote)}</p>`:''}</div>`:''}
  ${ai?`<div class="note s"><h4>What worked</h4><p>${esc(ai.strength)}</p></div><div class="note x"><h4>Try this next</h4><p>${esc(ai.fix)}</p></div><div class="note n"><h4>A tighter version</h4><p>${esc(ai.tighter)}</p><button class="soft" id="replayBtn" style="margin-top:6px">Replay it in your words</button></div>`
- :`<div class="note x"><h4>Try this next</h4><p>${esc(tip)}</p></div>${thinking?'<p class="small">Pip is reading your take…</p>':sample?`<div class="row" style="margin-top:10px"><button class="soft" id="askcoach">Ask the AI coach</button><span class="small">about 1,500 tokens</span></div>`:'<p class="small">Add your API key in the token meter (top right) for AI coaching. Scores and your focus are free.</p>'}`}
+ :`<div class="note x"><h4>Try this next</h4><p>${esc(tip)}</p></div>${thinking?'<p class="small">Pip is reading your take…</p>':sample?`<div class="row" style="margin-top:10px"><button class="soft" id="askcoach">Ask the AI coach</button><span class="small">about 1,500 tokens</span></div>`:'<p class="small">Add your API key in Settings (gear, top right) for AI coaching. Scores and your focus are free.</p>'}`}
  <div class="row" style="margin-top:14px"><button class="pri" id="rerun">Run it back</button><button class="ghost" id="nextp">Next prompt</button><button class="ghost" id="edit">Fix transcript</button></div>${ai&&ai.next?`<p class="small">Retry focus: ${esc(ai.next)}</p>`:''}`}
 function renderCoachPick(){const f=P.coach&&P.coach.focus,el=$('focus');
  if(!f){const n=SESS.filter(x=>x.sub).length;el.innerHTML=n<2?'':'';if(!live)setMode();return}
@@ -685,7 +701,7 @@ function rpRender(){const c=$('chat');c.innerHTML=RP.msgs.map(m=>{if(m.role==='s
  $('composer').style.display=RP.done?'none':'grid';$('rpEnd').textContent=RP.done?'Back to role-plays':'End and get feedback';
  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
 function rpStart(mode,cfg){
- if(!sample){toast('Role-play needs the AI. Add your API key in the token meter (top right).');renderTok();$('veil').classList.add('on');return}
+ if(!sample){toast('Role-play needs the AI. Add your API key in Settings (gear, top right).');renderTok();$('veil').classList.add('on');return}
  if(!budgetOk()){aiErr({code:'budget'});return}
  let sys,first,title,sub;
  if(mode==='int'){const qs=ITYPES[cfg.type];first=`Hi, thanks for coming in. Let’s get started.\n\n${qs[Math.floor(Math.random()*qs.length)]}`;
