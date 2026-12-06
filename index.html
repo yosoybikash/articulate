@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Articulate</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Articulate">
+<meta name="theme-color" content="#fff6ef">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<script>try{const t=localStorage.getItem("articulate.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* VOICE: a warm, encouraging coach who sits beside you; gentle words, honest numbers.
+   IDEA: a cosy pocket speaking studio with Pip, a soft peach companion who listens and cheers.
+   PICTURE: Pip and the big round speak button, a ring that fills as you talk, warm transcript card.
+   COLOUR and TYPE: peach cream ground, coral lead, honey for streaks and XP, sage for wins. Fredoka + Nunito.
+   LAYOUT: phone-first single column (max 640px), sticky top bar, bottom tab bar with safe-area padding. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6ee,#1e1620);--card:light-dark(#fff,#2a1f2b);--ink:light-dark(#3a2a38,#f7ebe4);--mute:light-dark(#8a7484,#bba8b5);
+--line:light-dark(#f3e1d5,#3c2d3a);--coral:#ef7468;--coraldk:light-dark(#d95b50,#ff8e83);--peach:light-dark(#ffe3d2,#4a2d2b);
+--honey:#f6c25a;--honeysoft:light-dark(#fff0c9,#3d3220);--sage:light-dark(#4f9a70,#80d3a3);--sagesoft:light-dark(#e2f3e8,#1f3a2b);
+--lav:light-dark(#eee8ff,#2f2a4a);--blue:light-dark(#5674d0,#a3b6ff);--bad:light-dark(#d2564a,#ff8b7f);--warn:light-dark(#c47f12,#f4b54e);
+--shadow:0 6px 22px light-dark(rgba(190,110,80,.13),rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,.disp{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,6vw,30px)}h3{font-size:19px}h4{font-size:16px}
+a{color:var(--blue)}p{margin:.4em 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:46px;padding:0 18px;background:var(--line);font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+button.pri{background:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coraldk)}button.pri:active{transform:translateY(2px);box-shadow:0 2px 0 var(--coraldk)}
+button.soft{background:var(--peach)}button.ghost{background:transparent;border:2px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font-size:16px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:11px 13px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.app{max-width:640px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:6px;font:600 20px Fredoka;margin-right:auto;white-space:nowrap}
+.pill{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:5px 11px;font-weight:800;font-size:14px;box-shadow:var(--shadow);min-height:36px;white-space:nowrap}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.nav .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:640px;width:100%}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:800;padding:6px 2px;border-radius:14px;min-height:52px}
+.nav a.on{color:var(--coraldk);background:var(--peach)}
+.nav svg{width:24px;height:24px}
+.view{display:none;padding-top:10px}.view.on{display:block}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.small{font-size:14px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hello{display:flex;gap:14px;align-items:center}
+.hello p{margin:2px 0 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 10px;scroll-snap-type:x mandatory;margin:0 -16px}
+.chips button{flex:none;background:var(--card);border:2px solid var(--line);border-radius:999px;font-weight:800;scroll-snap-align:start;min-height:42px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prompt{background:linear-gradient(160deg,#ef7468,#f39a74);color:#fff}
+.prompt .kind{font-weight:800;opacity:.9;font-size:14px}
+.prompt h2{margin:6px 0 8px;font-size:clamp(22px,5.6vw,28px)}
+.prompt p{opacity:.95}
+.prompt button{background:rgba(255,255,255,.22);color:#fff;min-height:42px}
+#ref.hide{display:none}
+.air{display:flex;align-items:center;gap:18px;margin:6px 0 12px}
+.rec{position:relative;width:128px;height:128px;flex:none}
+.rec svg{position:absolute;inset:0}
+.rec button{position:absolute;inset:13px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 18px Fredoka;line-height:1.15;padding:0}
+.rec.live button{background:var(--coral);color:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(239,116,104,.2)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.pipb{animation:bob 2.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.rec.live button,.pipb{animation:none}}
+.timer{font:600 clamp(40px,11vw,54px) Fredoka;font-variant-numeric:tabular-nums;line-height:1}
+.timer.over{color:var(--bad)}
+.catch{background:var(--honeysoft);border:2px dashed var(--honey);margin-top:8px}
+.tele{min-height:120px;max-height:280px;overflow:auto;font-size:18px;line-height:1.6;padding:14px;border-radius:18px;background:var(--bg);white-space:pre-wrap}
+.tele .p{color:var(--mute)}
+mark{border-radius:5px;padding:0 2px;color:inherit}
+mark.f{background:light-dark(#ffd4cc,#5c2620)}mark.h{background:var(--lav)}mark.v{background:var(--honeysoft)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.score{display:flex;align-items:center;gap:14px}
+.dial{width:108px;height:108px;flex:none}
+.meters{display:grid;gap:11px;margin-top:14px}
+.m{display:grid;grid-template-columns:6.6em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px}
+.m .t{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.m .t i{display:block;height:100%;border-radius:9px}
+.m b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.note{border-radius:16px;padding:10px 14px;margin-top:10px}
+.note.s{background:var(--sagesoft)}.note.x{background:var(--peach)}.note.n{background:var(--honeysoft)}.note.l{background:var(--lav)}
+.note h4{font-size:14px;margin-bottom:2px}
+.xpgain{display:inline-flex;background:var(--honeysoft);border-radius:999px;padding:3px 11px;font-weight:800}
+.empty{color:var(--mute);text-align:center;padding:18px 8px}
+.pick{display:flex;gap:10px;align-items:center;background:var(--honeysoft);border-radius:18px;padding:12px 14px;margin-bottom:12px}
+.pick p{margin:0;flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:16px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{background:transparent;min-height:42px}.seg button.on{background:var(--card);box-shadow:var(--shadow)}
+.form{display:grid;gap:10px}
+.form label{font-weight:800;font-size:14px;display:grid;gap:4px}
+.scen{display:grid;gap:12px}
+.scen .card{margin:0}
+.cast{font-size:14px;color:var(--mute);margin:6px 0 10px}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.b{max-width:88%;padding:11px 14px;border-radius:20px;white-space:pre-wrap;line-height:1.5}
+.b.ai{background:var(--card);box-shadow:var(--shadow);border-bottom-left-radius:6px;align-self:flex-start}
+.b.me{background:var(--coral);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.b .meta{display:block;font-size:12px;opacity:.85;margin-top:4px}
+.b.sys{align-self:stretch;background:var(--honeysoft);font-size:15px;max-width:100%;white-space:normal}
+.composer{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.composer textarea{min-height:52px;max-height:160px}
+.composer .btns{display:flex;flex-direction:column;gap:6px}
+.mic{width:52px;padding:0;background:var(--peach)}.mic.live{background:var(--coral);color:#fff}
+.typing{color:var(--mute);font-size:14px;align-self:flex-start}
+.fig{position:relative;min-height:180px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.drop{display:block;position:relative;border:2.5px dashed var(--line);border-radius:20px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--bg)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat3 div{background:var(--bg);border-radius:16px;padding:10px;text-align:center}
+.stat3 b{display:block;font:600 24px Fredoka}.stat3 span{font-size:12.5px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.kpi{background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.kpi b{display:block;font:600 26px Fredoka;line-height:1.1}.kpi span{font-size:12.5px;color:var(--mute)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding:6px 0}
+.heat i{width:14px;height:14px;border-radius:4px;background:var(--line)}
+.heat i.l1{background:#f9c3b6}.heat i.l2{background:#f39a8a}.heat i.l3{background:var(--coral)}.heat i.fz{background:#a9c6ff}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.badge{border-radius:16px;padding:11px;background:var(--card);opacity:.5;border:2px solid var(--line)}
+.badge.got{opacity:1;border-color:var(--honey);background:var(--honeysoft)}
+.badge b{display:block;font-family:Fredoka;font-weight:600}.badge span{font-size:12.5px;color:var(--mute)}
+.hist{display:grid;gap:8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--card);border-radius:16px;padding:10px 14px;margin-bottom:6px}
+.hrow b.sc{font:600 22px Fredoka;align-self:center}
+details.fw{background:var(--card);border-radius:20px;box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+details.fw summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center}
+details.fw summary::-webkit-details-marker{display:none}
+details.fw summary .ab{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font:600 13px Fredoka;background:var(--peach);color:var(--coraldk);text-align:center;line-height:1}
+details.fw .body{padding:0 16px 16px}
+.steps{display:grid;gap:6px;margin:8px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px;counter-increment:s}
+.steps li::before{content:counter(s);font:600 15px Fredoka;color:var(--coraldk)}
+.ex{background:var(--lav);border-radius:14px;padding:10px 12px;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:7px;padding:1px 8px;background:var(--line);margin-right:6px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--card);border-radius:18px;padding:13px 15px;box-shadow:var(--shadow);margin-bottom:10px}
+.item h4{display:inline}.item p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
+.st1{background:var(--honeysoft)}.st2{background:var(--sagesoft)}
+form.add{display:grid;gap:8px;margin-bottom:14px}
+.veil{position:fixed;inset:0;background:rgba(40,20,30,.4);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.veil.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:26px 26px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.bars7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:90px;margin:10px 0 4px}
+.bars7 i{display:block;background:var(--peach);border-radius:8px 8px 4px 4px;min-height:3px}.bars7 i.t{background:var(--coral)}
+.bars7l{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:12px;color:var(--mute);text-align:center}
+.toggle{display:flex;gap:10px;align-items:center;font-weight:700;margin:10px 0}
+.toggle input{width:22px;height:22px;flex:none}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:800;z-index:30;display:none;max-width:92vw;text-align:center}
+.toast.on{display:block}
+.icon{width:40px;min-height:40px;padding:0;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
+.icon svg{width:20px;height:20px}
+.goalp{font-size:12px;color:var(--mute);font-weight:800}
+.speak{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 18px}
+.speak .rec{width:168px;height:168px}
+.speak .rec button{inset:16px;font-size:22px}
+.speak .timer{margin-top:4px}
+.hint{font-size:14px;color:var(--mute);min-height:1.4em}
+.speak .tele{width:100%;text-align:left;margin-top:8px}
+.speak .catch{min-height:38px;font-size:14px}
+.focus{border:2px solid var(--honey);background:var(--card)}
+.focus .lab{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--warn)}
+.focus h3{margin:4px 0 2px}
+.dots{display:flex;gap:5px;margin-top:8px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.y{background:var(--sage)}.dots i.n{background:var(--bad);opacity:.6}
+.ref{background:rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:15px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.cmp div{background:var(--bg);border-radius:14px;padding:8px;text-align:center}.cmp b{display:block;font:600 18px Fredoka}.cmp span{font-size:12px;color:var(--mute)}
+.prompt .row button{min-height:38px;font-size:14px}
+#pipTop{display:flex;flex:none;width:30px;height:30px;overflow:visible}
+.rec:not(.live) #tring{opacity:0}
+.foot{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 20px}
+@media(max-width:380px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.m{grid-template-columns:5.8em minmax(0,1fr) 4.2em;font-size:14px}.rec{width:112px;height:112px}.pill{padding:5px 8px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><span id="pipTop"></span>Articulate</div>
+  <span class="pill" title="Day streak"><svg width="15" height="17" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 0c1 3.5 6 5.5 6 10.5A6 6 0 0 1 2 10.5C2 7.5 4 6 4.5 4c1 1.5 1.2 2.6 1.2 3.6C7.2 6 8.4 3.6 8 0z" fill="#f6c25a"/></svg><span id="streak">0</span></span>
+  <span class="pill" title="Today's takes"><span id="goaltxt">0/3</span></span>
+  <button class="icon" id="themeBtn" aria-label="Switch day or night"></button>
+  <button class="pill" id="tokBtn" aria-label="Today's AI token use"><svg width="18" height="18" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="tokRing" cx="18" cy="18" r="14" fill="none" stroke="var(--sage)" stroke-width="6" stroke-dasharray="0 88" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><span id="tokTxt">0</span></button>
+</div></header>
+
+<main class="app">
+<section class="view" id="v-practice">
+  <div id="focus"></div>
+  <div class="chips" id="drills"></div>
+  <div class="card prompt">
+    <div class="kind" id="pkind">Impromptu 60</div>
+    <h2 id="ptext">Loading a prompt…</h2>
+    <p id="pgoal"></p>
+    <div id="ref"></div>
+    <div class="row" style="margin-top:12px"><button id="shuffle">New prompt</button><button id="ownbtn">My own topic</button></div>
+  </div>
+  <div class="card speak">
+    <div class="rec" id="rec">
+      <svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="60" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="tring" cx="64" cy="64" r="60" fill="none" stroke="var(--coral)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 377" transform="rotate(-90 64 64)"/></svg>
+      <button id="recbtn" aria-label="Start speaking">Speak</button>
+    </div>
+    <div class="timer" id="timer">1:00</div>
+    <div class="hint" id="mode">Tap and talk. I’ll listen.</div>
+    <button class="catch" id="catch" style="display:none">Said “um”? Tap · <span id="ccount">0</span></button>
+    <div class="tele" id="tele" style="display:none"></div>
+    <textarea id="typed" style="display:none;margin-top:10px;width:100%" placeholder="Type or paste what you said"></textarea>
+    <div class="note n" id="kbHelp" style="display:none;margin-top:10px;text-align:left"><h4>No live listening on this device</h4><p>Tap Speak, then tap the box and use your keyboard’s mic. On iPhone, live listening needs iOS 26.6 or later with Siri &amp; Dictation turned on.</p></div>
+    <p class="small" id="micStatus" style="display:none"></p>
+    <button class="ghost" id="modeSwitch" style="display:none;min-height:34px;font-size:13px;padding:0 10px">Words not appearing? Type instead</button>
+  </div>
+  <div class="card" id="fb" style="display:none"><h3>Your take</h3><div class="empty" id="fbempty" style="display:none"></div><div id="fbbody" style="display:none"></div><div class="legend"><span><mark class="f">filler</mark></span><span><mark class="h">hedge</mark></span><span><mark class="v">vague word</mark></span></div></div>
+</section>
+
+<section class="view" id="v-roleplay">
+  <div id="rpSetup">
+    <h2 style="margin:4px 0 4px">Role-play</h2><p class="small" style="margin-bottom:12px">Practise a real conversation with an AI partner, then get a scorecard.</p>
+    <div class="seg" id="rpSeg"><button data-m="int" class="on">Mock interview</button><button data-m="fac">Facilitate a meeting</button></div>
+    <div id="rpInt" class="card">
+      <div class="form">
+        <label>Interview type<select id="iType"></select></label>
+        <label>Role you're interviewing for (optional)<input id="iRole" placeholder="e.g. Product manager, nurse, data analyst"></label>
+        <label>Interviewer style<select id="iStyle"><option>Friendly</option><option selected>Realistic</option><option>Tough</option></select></label>
+        <label>Number of questions<select id="iN"><option>3</option><option selected>4</option><option>5</option></select></label>
+        <button class="pri" id="iStart">Start interview</button>
+        <p class="small">About 5,000 to 12,000 tokens per interview, depending on length.</p>
+      </div>
+    </div>
+    <div id="rpFac" style="display:none"><p class="small">About 6,000 to 12,000 tokens per meeting.</p><div class="scen" id="scenList"></div>
+      <div class="card" style="margin-top:12px"><h3>Facilitator's toolkit</h3><div id="facKit"></div></div></div>
+  </div>
+  <div id="rpChat" style="display:none">
+    <div class="row" style="justify-content:space-between;margin:4px 0 10px"><div style="flex:1"><h3 id="rpTitle">Interview</h3><div class="small" id="rpSub"></div></div><button class="soft" id="rpEnd">End and get feedback</button></div>
+    <div class="chat" id="chat"></div>
+    <div class="composer" id="composer"><textarea id="rpIn" placeholder="Type, or tap the mic and speak"></textarea>
+      <div class="btns"><button class="mic" id="rpMic" aria-label="Dictate">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="pri" id="rpSend" style="width:52px;padding:0" aria-label="Send">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-tone">
+  <h2 style="margin:4px 0">Tone check</h2>
+  <p class="small">See how lively your voice is: pitch variety, volume and pauses. Runs on your device and uses no AI tokens.</p>
+  <div class="card">
+    <h3>1. Record yourself</h3>
+    <p>Tap Record and read this passage with feeling for 30 to 120 seconds, or answer any prompt. Nothing leaves your phone.</p>
+    <div class="note n" id="passage"></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="toneRec">● Record</button><span class="small" id="toneRecT"></span><button class="ghost" id="newPass">Another passage</button></div>
+    <h3 style="margin-top:16px">Or upload a recording</h3>
+    <label class="drop" id="drop"><input type="file" id="audioIn" accept="audio/*,video/*"><b>Choose a recording</b><br><span class="small">On iPhone: Voice Memos, then Share, then Save to Files. Most audio formats work.</span></label>
+    <p class="small" id="toneState"></p>
+  </div>
+  <div class="card" id="toneOut" style="display:none"></div>
+  <div class="card"><h3>Past tone checks</h3><div id="toneHist" class="small">None yet.</div></div>
+</section>
+
+<section class="view" id="v-progress">
+  <h2 id="ptitle" style="margin:4px 0">Your progress</h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h3>Articulation score</h3><div class="small">Each session, with your 5-session average dashed</div><div class="fig" id="c-score"><svg></svg></div></div>
+  <div class="card"><h3>Fillers per minute</h3><div class="small">Lower is better. Aim under 2</div><div class="fig" id="c-fill"><svg></svg></div></div>
+  <div class="card"><h3>Pace</h3><div class="small">Words per minute. Shaded band is 130 to 170</div><div class="fig" id="c-wpm"><svg></svg></div></div>
+  <div class="card"><h3>Practice days</h3><div class="small">Last 18 weeks. Blue days were saved by a streak freeze</div><div class="heat" id="heat"></div><p class="small" id="frzline"></p></div>
+  <h3 style="margin:18px 0 10px">Badges</h3><div class="badges" id="badges"></div>
+  <h3 style="margin:18px 0 10px">Recent sessions</h3><div class="hist" id="hist"></div>
+  <div class="row" style="margin-top:14px"><button class="ghost" id="copydata">Copy my data</button></div>
+</section>
+
+<section class="view" id="v-learn">
+  <h2 style="margin:4px 0 10px">Learn</h2>
+  <div class="chips" id="learnTabs"><button data-t="fw" class="on">Speech frameworks</button><button data-t="lib">Library</button><button data-t="play">The science</button></div>
+  <div id="l-fw"><p class="small">Structures great speakers carry in their heads. Open one, read the skeleton, then tap Practise.</p><div id="fwList"></div></div>
+  <div id="l-lib" style="display:none">
+    <form class="add" id="addform"><input id="a-title" placeholder="Save a podcast, article, book or idea" required>
+      <div class="row"><input id="a-url" placeholder="Link (optional)" inputmode="url" style="flex:2 1 180px"><select id="a-type" style="flex:1 1 120px"><option>Podcast</option><option>Article</option><option>Book</option><option>Talk</option><option>Paper</option><option>Practice idea</option></select></div>
+      <input id="a-note" placeholder="Why it matters to you"><button class="pri" type="submit">Save to library</button></form>
+    <div class="chips" id="filt"></div><div id="res"></div>
+  </div>
+  <div id="l-play" style="display:none"><div id="play"></div></div>
+</section>
+<div class="foot" id="foot">Getting things ready…</div>
+</main>
+
+<nav class="nav"><div class="in">
+  <a href="#practice" data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Practice</a>
+  <a href="#roleplay" data-v="roleplay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/></svg>Role-play</a>
+  <a href="#tone" data-v="tone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10"/></svg>Tone</a>
+  <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Progress</a>
+  <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg>Learn</a>
+</div></nav>
+
+<div class="veil" id="veil"><div class="sheet" role="dialog" aria-label="AI token use">
+  <div class="row" style="justify-content:space-between"><h3>Today's AI use</h3><button class="ghost" id="sheetClose">Close</button></div>
+  <p class="disp" style="font-size:28px;margin:10px 0 2px" id="tokBig">0 of 30,000</p>
+  <p class="small" id="tokNote"></p>
+  <div class="bars7" id="bars7"></div><div class="bars7l" id="bars7l"></div>
+  <h4 style="margin-top:16px">Daily budget</h4>
+  <div class="row" id="budBtns" style="margin-top:8px"></div>
+  <label class="toggle"><input type="checkbox" id="overOk"> Allow going over budget today</label>
+  <label class="toggle"><input type="checkbox" id="autoCoach"> Ask the AI coach automatically after every practice take</label>
+  <h4 style="margin-top:16px">AI connection</h4>
+  <p class="small">The AI coach and role-plays need your own Anthropic API key. It stays on this phone and is sent only to Anthropic. Usage is billed to your Anthropic Console account, separate from your Claude plan. Scores, tone checks, streaks and progress work without it.</p>
+  <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..." style="margin-top:6px">
+  <div class="row" style="margin-top:8px"><select id="model" style="flex:1 1 160px"><option value="claude-haiku-5-5">Haiku 5.5 (cheapest, default)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (sharper)</option><option value="claude-opus-5-5">Opus 5.5 (best, priciest)</option></select><button class="soft" id="keySave">Save</button></div>
+  <p class="small" id="keyState"></p>
+  <h4 style="margin-top:16px">Bring over your old progress</h4>
+  <p class="small">In the old Claude version, tap "Copy my data" on the Progress tab, then paste it here.</p>
+  <textarea id="importBox" rows="3" placeholder="Paste your data here"></textarea>
+  <button class="ghost" id="importBtn" style="margin-top:6px">Import</button>
+  <p class="small">What costs tokens: the AI coach (about 1,500 per take), mock interviews and facilitation role-plays (about 5,000 to 12,000 each). Free: scores, tone checks, streaks, progress and the library. Counts come from Anthropic's real usage numbers. The budget is your own guardrail.</p>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addDays=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number);return today(new Date(y,m-1,d+n))};
+const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
+const fmtK=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':String(Math.round(n));
+
+function pip(size=40,mood='happy'){const eyes=mood==='listen'?'<circle cx="15" cy="20" r="3.2" fill="#3a2a38"/><circle cx="29" cy="20" r="3.2" fill="#3a2a38"/>':'<path d="M12 21q3-4 6 0M26 21q3-4 6 0" stroke="#3a2a38" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+ const mouth=mood==='listen'?'<ellipse cx="22" cy="28" rx="3" ry="3.6" fill="#3a2a38"/>':mood==='cheer'?'<path d="M15 26q7 9 14 0z" fill="#3a2a38"/>':'<path d="M16 27q6 5 12 0" stroke="#3a2a38" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+ const arms=mood==='cheer'?'<path d="M5 22 1 12M39 22l4-10" stroke="#ef7468" stroke-width="4" stroke-linecap="round"/>':'';
+ return `<svg width="${size}" height="${size}" viewBox="-2 0 48 44" aria-hidden="true">${arms}<ellipse cx="22" cy="41" rx="13" ry="2.5" fill="rgba(0,0,0,.08)"/><path d="M22 3c11 0 19 8 19 19s-7 18-19 18S3 33 3 22 11 3 22 3z" fill="#ffb59a"/><path d="M22 3c11 0 19 8 19 19 0 4-1 7-3 10 1-12-6-24-26-26 3-2 6-3 10-3z" fill="#ffc9b3" opacity=".8"/><circle cx="11" cy="27" r="3.4" fill="#ff8f86" opacity=".55"/><circle cx="33" cy="27" r="3.4" fill="#ff8f86" opacity=".55"/>${eyes}${mouth}<path d="M20 4q2-5 6-3" stroke="#ef7468" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`}
+
+const DRILLS=[
+ {id:'imp',name:'Impromptu 60',secs:60,goal:'Answer in 60 seconds with Point, Reason, Example, Point. Swap every "um" for a calm pause.',
+  prompts:['What is one belief you changed your mind about, and why?','Should meetings have a hard 25-minute limit?','Describe the best teacher you ever had.','What skill should every adult learn?','Is it better to be a generalist or a specialist?','What makes a city great to live in?','Pitch your favourite book to a stranger.','Is remote work better for careers?','What does a good weekend look like to you?']},
+ {id:'bluf',name:'Answer first',secs:30,goal:'Bottom line first: one sentence that answers, then two reasons. No warm-up.',
+  prompts:['Your manager asks: should we delay the launch by two weeks?','A friend asks: is a master’s degree worth it?','Should we hire for skill or for attitude?','Should a startup build or buy its analytics tool?','Is coffee good for you?','Should you tell a colleague their idea is weak?']},
+ {id:'cmp',name:'Compress',secs:45,goal:'Explain it in 45 seconds. Then tap "Run it back" and say it in half the words.',
+  prompts:['Explain how a mortgage works.','Explain what your job is to a 12-year-old.','Explain why the sky is blue.','Explain inflation.','Explain what an API is.','Explain compound interest.']},
+ {id:'pause',name:'Pause, don’t fill',secs:60,goal:'Speak slowly with a one-second pause between ideas. Target: zero fillers, 130 to 160 words per minute.',
+  prompts:['Walk through your morning routine step by step.','Give directions from your home to the nearest shop.','Describe a meal you love and how to make it.','Tell the story of a trip that went wrong.']},
+ {id:'prec',name:'Precise words',secs:45,goal:'Use specific, concrete words. Banned: thing, stuff, really, very, nice, good, a lot.',
+  prompts:['Describe the room you are in right now.','Describe a sunset to someone who has never seen one.','Describe your favourite piece of music.','Describe a person you admire without naming them.']},
+ {id:'story',name:'Story in 90',secs:90,goal:'Setting, tension, turn, takeaway. One vivid detail. End on a line someone could repeat.',
+  prompts:['A time you failed and what it taught you.','A small act of kindness you still remember.','A decision that changed the direction of your life.','A time you had to speak up when it was hard.']}
+];
+const FW=[
+ {k:'PREP',n:'Point, Reason, Example, Point',use:'Opinions and impromptu questions',steps:['Point: your answer in one sentence','Reason: the main why','Example: one concrete story or number','Point: restate the answer, sharper'],ex:'"We should ship Friday. The fixes left are cosmetic. Last release, waiting a week cost us two big demos. So let’s ship Friday."',pr:['Should every team have a no-meeting day?','Is it worth learning a second language as an adult?']},
+ {k:'STAR',n:'Situation, Task, Action, Result',use:'Behavioural interview answers',steps:['Situation: where and when, in one or two lines','Task: what you were responsible for','Action: what you did (spend most of your time here, and say "I")','Result: the outcome, with a number if you can, and what you learned'],ex:'"Our checkout bug was losing 8% of orders (S). I owned the fix (T). I rolled back, added logging and paired with QA (A). Orders recovered in a day, and we now ship behind flags (R)."',pr:['Tell me about a time you disagreed with your manager.','Tell me about a time you missed a deadline.']},
+ {k:'SCQA',n:'Situation, Complication, Question, Answer',use:'Pitches, proposals and updates (Minto)',steps:['Situation: what everyone agrees on','Complication: what changed or went wrong','Question: the question that raises','Answer: your recommendation'],ex:'"Sign-ups doubled this year. But support tickets tripled. How do we grow without drowning support? Ship self-serve onboarding first."',pr:['Pitch a change you would make at your workplace.','Propose a new weekly habit to your family or team.']},
+ {k:'BLUF',n:'Bottom line up front',use:'Executive updates, emails, busy listeners',steps:['Answer: the answer or ask in the first sentence','Support: up to three supporting points','Ask: what you need from them, and by when'],ex:'"We’re on track for the 15th. Testing is done, docs are 80%, and legal signed off. I need your approval on pricing by Thursday."',pr:['Give your manager a 30-second status update on a project.','Ask a busy person for a favour in 20 seconds.']},
+ {k:'WSN',n:'What? So what? Now what?',use:'Reflections, retros, explaining data',steps:['What: the fact or event','So what: why it matters','Now what: the next step'],ex:'"Churn rose to 6% (what). That’s our highest this year and it’s concentrated in new users (so what). Let’s interview ten of them this week (now what)."',pr:['Reflect on something you learned this month.','Explain a surprising number from your life or work.']},
+ {k:'PSB',n:'Problem, Solution, Benefit',use:'Selling an idea',steps:['Problem: the pain, in their terms','Solution: your idea, simply','Benefit: what life looks like after'],ex:'"Our standups run 30 minutes. Let’s move updates to a shared doc and meet only on blockers. We each get two hours back a week."',pr:['Pitch a tool or app you love to a friend.','Propose a fix for something that annoys you daily.']},
+ {k:'PPF',n:'Past, Present, Future',use:'Tell me about yourself, change stories',steps:['Past: where you started and a key turn','Present: what you do now and do well','Future: where you’re heading and why this'],ex:'"I started in customer support, which taught me what users really struggle with. Now I lead onboarding design. Next, I want to own the whole activation journey, which is why this role excites me."',pr:['Tell me about yourself.','How has your city changed, and where is it going?']},
+ {k:'ADD',n:'Answer, Detail, Describe the benefit',use:'Q&A and tough questions',steps:['Answer: direct, one sentence','Detail: one fact or example','Describe the benefit: why it matters to them'],ex:'"Yes, it works offline. It syncs your last 30 days on the device. So your field team can keep working with no signal."',pr:['A customer asks: why are you more expensive?','Someone asks: why should we trust this data?']},
+ {k:'3s',n:'Rule of three and signposting',use:'Any talk that needs to be remembered',steps:['Announce: "Three reasons."','Number: "First... Second... Finally..."','Recap: the three in one line'],ex:'"Three reasons I’d pick Lisbon: the weather, the food, the price. First..."',pr:['Give three reasons to visit your favourite place.','What are the three habits that matter most to you?']},
+ {k:'MMS',n:'Monroe’s motivated sequence',use:'Persuasive talks and calls to action',steps:['Attention: a hook','Need: show the problem is real for them','Satisfaction: your solution','Visualisation: picture life with it, and without it','Action: one clear next step'],ex:'"One in three of us skips lunch (attention). By 3pm our focus crashes (need). A 20-minute team lunch fixes it (satisfaction). Imagine afternoons where ideas still flow (visualisation). Let’s try it every Wednesday (action)."',pr:['Persuade your friends to start a monthly book club.','Persuade your team to adopt a new habit.']},
+ {k:'HSP',n:'Hook, Story, Point',use:'Openers and memorable answers',steps:['Hook: a surprising line or question','Story: a short, specific moment','Point: the one lesson, said plainly'],ex:'"I once gave a whole presentation on mute. Twelve minutes, nobody told me. Now I start every call by asking: can you hear me?"',pr:['Open a talk about learning from mistakes.','Share a moment that changed your mind.']}
+];
+const FAC_KIT=[
+ ['Open with purpose, outcome, process','"We’re here to pick a vendor. By 3:30 we’ll have a decision. We’ll hear each option, then vote."'],
+ ['ORID','Ask in order: Objective (what happened?), Reflective (how did it feel?), Interpretive (what does it mean?), Decisional (what will we do?).'],
+ ['1-2-4-All','Think alone for a minute, discuss in pairs, then fours, then share with all. Brings quiet voices in.'],
+ ['Round robin','Go around once so everyone speaks before anyone speaks twice.'],
+ ['Parking lot','"Great point. It’s off today’s goal, so I’ll park it and we’ll come back to it."'],
+ ['Name the tension','"I’m hearing two different priorities. Can we name both before deciding?"'],
+ ['Decide how to decide','Agree on the rule first: consensus, majority, or the owner decides after input.'],
+ ['Summarise and check','"So we’re agreeing to X, Sam owns it, due Friday. Did I get that right?"']
+];
+const SCEN=[
+ {id:'kick',t:'Project kickoff with no agenda',goal:'Agree on the goal, owners and next steps in 20 minutes.',cast:'Priya (eager, jumps to solutions), Marcus (sceptical), Lena (quiet, knows the customer data), Dev (joins late)',open:'Priya: Okay, so I already sketched three designs, can I just show them?\nMarcus: Before that, do we even know why we’re doing this project?\n(Lena is silently scrolling her laptop.)'},
+ {id:'dom',t:'The brainstorm one person takes over',goal:'Get at least five ideas from at least three different people.',cast:'Greg (senior, talks over everyone), Aisha (has ideas but gets interrupted), Tom (agrees with whoever spoke last), Mei (new, very quiet)',open:'Greg: Look, I’ve seen this a hundred times. We should just do a discount campaign, done.\nAisha: Could we also—\nGreg: Trust me, discounts work. Next topic?'},
+ {id:'retro',t:'A tense retrospective',goal:'Turn blame into two concrete process improvements everyone accepts.',cast:'Sam (engineer, defensive), Jordan (QA, frustrated), Riya (product manager, wants peace), Chris (stays silent)',open:'Jordan: The release broke because code was thrown over the wall again.\nSam: That’s not fair. The test plan arrived the night before.\nRiya: Let’s all calm down…'},
+ {id:'over',t:'A decision meeting running out of time',goal:'Reach a clear decision with an owner in the 5 minutes left.',cast:'Elena (wants option A), Kwame (wants option B), Hana (wants more data), Leo (keeps checking the clock)',open:'Leo: We have five minutes and two more meetings after this.\nElena: Option A is cheaper, it’s obvious.\nKwame: B is faster to ship though.\nHana: Honestly I think we need another week of research.'},
+ {id:'drift',t:'The weekly sync that drifts off-topic',goal:'Cover the three agenda items and park the side topics kindly.',cast:'Ben (loves tangents), Olivia (wants to vent about the office move), Raj (needs a quick decision on budget), Zoe (taking notes)',open:'Ben: Before we start, did anyone see the game last night?\nOlivia: Also, can we talk about the office move? The new desks are awful.\nRaj: I really need ten minutes on the Q3 budget today.'},
+ {id:'silent',t:'A workshop where nobody talks',goal:'Get every participant to contribute at least once and leave with three ideas.',cast:'Five new hires: Ana, Felix, Grace, Omar and Yuki (nervous, waiting to be called on)',open:'(You ask, "Any thoughts?" Silence. Felix looks at his phone. Grace glances at Ana. Yuki half raises a hand, then lowers it.)'}
+];
+const ITYPES={
+ 'Behavioural':['Tell me about a time you had to deal with a difficult colleague.','Tell me about a time you failed. What happened?','Describe a time you had to make a decision without all the information.','Tell me about a project you’re proud of.'],
+ 'Tell me about yourself':['Tell me about yourself.','Why are you interested in this role?','What are you looking for in your next position?'],
+ 'Leadership':['Tell me about a time you led a team through change.','How do you handle an underperforming team member?','Describe a time you had to influence without authority.'],
+ 'Product sense':['How would you improve a product you use every day?','Design a feature to help people make friends in a new city.','How would you decide what to build next quarter?'],
+ 'Job-specific':['Walk me through the most relevant experience you have for this role.','What’s a hard problem in this field, and how would you approach it?','Tell me about a skill from this field you learned recently.']
+};
+const PASSAGES=['The best part of my day is the first quiet minute in the morning. The coffee is too hot, the street is still asleep, and for one small moment, everything feels possible.','I almost missed the train. I ran. I really ran. The doors were closing, and somehow, impossibly, I slipped through. The whole carriage clapped.','Here is what I believe: small habits, done daily, beat big plans done rarely. Not sometimes. Every single time.','She opened the letter slowly. Three words. Just three. And her whole face changed.','Imagine a city with no cars. Quiet streets, children playing, trees everywhere. Now ask yourself: why not ours?'];
+const CATALOG=[
+ {id:'c1',type:'Podcast',title:'Think Fast, Talk Smart (Stanford GSB, Matt Abrahams)',url:'https://www.gsb.stanford.edu/business-podcasts/think-fast-talk-smart-podcast',note:'Short, research-based episodes on spontaneous speaking, structure and nerves. Start here.'},
+ {id:'c2',type:'Podcast',title:'The Moth podcast',url:'https://themoth.org/podcast',note:'True stories told live without notes. Listen for structure, pauses and one vivid detail.'},
+ {id:'c3',type:'Podcast',title:'HBR IdeaCast',url:'https://hbr.org/podcasts/ideacast',note:'Experts compressing complex ideas into tight answers.'},
+ {id:'c4',type:'Talk',title:'Julian Treasure: How to speak so that people want to listen (TED)',url:'https://www.ted.com/talks/julian_treasure_how_to_speak_so_that_people_want_to_listen',note:'Register, timbre, prosody, pace, pitch and volume, with warm-ups.'},
+ {id:'c5',type:'Book',title:'Think Faster, Talk Smarter by Matt Abrahams',url:'',note:'Repeatable structures for impromptu speaking and taming nerves.'},
+ {id:'c6',type:'Book',title:'The Pyramid Principle by Barbara Minto',url:'',note:'Answer first, then group supporting points.'},
+ {id:'c7',type:'Book',title:'Smart Brevity by VandeHei, Allen and Schwartz',url:'',note:'Lead with the one thing, then why it matters.'},
+ {id:'c8',type:'Book',title:'Made to Stick by Chip and Dan Heath',url:'',note:'Why concrete, simple, story-driven ideas get remembered.'},
+ {id:'c9',type:'Book',title:'The Sense of Style by Steven Pinker',url:'',note:'The curse of knowledge and explaining from the listener’s side.'},
+ {id:'c10',type:'Book',title:'Supercommunicators by Charles Duhigg',url:'',note:'Matching the kind of conversation you are in.'},
+ {id:'c11',type:'Book',title:'Peak by Anders Ericsson and Robert Pool',url:'',note:'Deliberate practice: one target, quick feedback, repeat.'},
+ {id:'c12',type:'Book',title:'The Art of Gathering by Priya Parker',url:'',note:'Facilitation: purpose-first meetings that people want to attend.'},
+ {id:'c13',type:'Article',title:'Liberating Structures (1-2-4-All and more)',url:'https://www.liberatingstructures.com',note:'Free facilitation patterns that bring every voice in.'},
+ {id:'c14',type:'Paper',title:'Spieler and Miltenberger (2017), awareness training for nervous habits, JABA',url:'https://pubmed.ncbi.nlm.nih.gov/27766654/',note:'Noticing each filler cut filler use for every participant.'},
+ {id:'c15',type:'Paper',title:'Guyer et al. (2025), vocal speed and persuasion',url:'https://link.springer.com/article/10.1007/s10919-024-00477-6',note:'Faster helps up to a point, then hurts understanding.'},
+ {id:'c16',type:'Article',title:'PatterAI speaking guides',url:'https://patterai.app/guides',note:'Filler, pace and monotone plans.'},
+ {id:'c17',type:'Practice idea',title:'Join Toastmasters and volunteer for Table Topics',url:'https://www.toastmasters.org',note:'Live impromptu reps with a real audience.'},
+ {id:'c18',type:'Practice idea',title:'Shadow a speaker you admire for 5 minutes',url:'',note:'Repeat each sentence aloud, matching their pace and pauses.'},
+ {id:'c19',type:'Practice idea',title:'Record one real meeting a week and listen back',url:'',note:'Count your fillers and notice where you trail off. Ask permission first.'}
+];
+const PLAYBOOK=[
+ {t:'Pause instead of filling',b:'"Uh" and "um" signal "I’m still thinking." A one-second silent pause sends the same signal and sounds calm.',c:'Clark & Fox Tree 2002'},
+ {t:'Notice first, then replace',b:'Habit reversal: catch every filler (that’s the catch button), then use a competing response: close your lips and breathe.',c:'Mancuso & Miltenberger 2016; Spieler & Miltenberger 2017'},
+ {t:'Answer first',b:'Lead with the conclusion, then group your reasons. Listeners hold the frame and everything lands.',c:'Minto, The Pyramid Principle'},
+ {t:'Carry a structure',b:'A ready framework frees working memory for word choice, which is where fillers come from.',c:'Abrahams, Think Faster, Talk Smarter'},
+ {t:'Moderate pace, short pauses',b:'About 3.5 words per second with 4 to 5 short pauses a minute persuaded best in real calls. Very fast speech lowers understanding.',c:'Benki et al. 2011; Guyer et al. 2025'},
+ {t:'Move your pitch',b:'Pitch movement, more than speed, makes a voice sound lively. Lift or land on the one word that matters.',c:'Voice and charisma research (Niebuhr; UCLA)'},
+ {t:'Concrete beats abstract',b:'Specific nouns and numbers are easier to picture and remember.',c:'Heath & Heath, Made to Stick'},
+ {t:'One target per rep, then run it back',b:'Short reps aimed at one weakness, quick feedback and an immediate retry beat long unfocused practice.',c:'Ericsson et al. 1993; Hattie & Timperley 2007'},
+ {t:'Streaks with mercy',b:'Streaks motivate, but a broken one makes people quit. Freezes protect a missed day. Habits took about 66 days to feel automatic.',c:'Silverman & Barasch 2023; Lally et al. 2010'}
+];
+const LEVELS=['Warm-up','Clear','Crisp','Composed','Compelling','Commanding','Magnetic','Orator','Luminary'];
+const BADGES=[
+ {id:'first',n:'First take',d:'Record your first take'},{id:'goal',n:'Daily three',d:'Hit the daily goal'},
+ {id:'s3',n:'3-day streak',d:'Practise 3 days in a row'},{id:'s7',n:'Week of reps',d:'7-day streak'},{id:'s30',n:'Habit formed',d:'30-day streak'},
+ {id:'clean',n:'Clean minute',d:'Zero fillers in 45s or more'},{id:'pace',n:'In the pocket',d:'Pace 130 to 170 WPM'},
+ {id:'eighty',n:'Sharp',d:'Score 80 or higher'},{id:'rerun',n:'Run it back',d:'Beat your score on a retry'},
+ {id:'fw',n:'Framework fan',d:'Practise with a framework'},{id:'rp',n:'Interview ready',d:'Finish a mock interview'},
+ {id:'fac',n:'Facilitator',d:'Finish a facilitation role-play'},{id:'tone',n:'Tone explorer',d:'Do a tone check'},
+ {id:'lively',n:'Lively voice',d:'Pitch variety of 3 semitones or more'},{id:'t50',n:'Fifty sessions',d:'Complete 50 sessions'},
+ {id:'reader',n:'Lifelong learner',d:'Finish 5 library items'}
+];
+
+let P={forceType:false,xp:0,badges:{},freezes:0,frozen:{},days:{},res:{},mine:[],goalDays:{},tok:{},budget:30000,overDay:'',autoCoach:false,tone:[],apiKey:'',model:'claude-haiku-5-5',cost:{},coach:{focus:null,habits:[],past:[]}};
+let SESS=[];let db=null,uid=null,sample=null,dict=null,saveChain=Promise.resolve(),dictSink=null;
+const LKEY='articulate.v1';
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({P,SESS:SESS.slice(0,300)}))}catch(e){}}
+function saveProfile(){saveLocal();if(!db)return;const body=JSON.parse(JSON.stringify(P));
+ saveChain=saveChain.then(()=>db.doc(`data/users/${uid}/profile`).set(body)).catch(()=>toast('Could not sync. Kept on this device.'))}
+function saveSession(s){saveLocal();if(!db)return;saveChain=saveChain.then(()=>db.collection(`data/users/${uid}`).doc('s'+s.ts).set(s)).catch(()=>{})}
+/* phone adapters: speech recognition and Anthropic API, same shapes as before */
+function makeDictation(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+ let rec=null,want=false,cbP=()=>{},cbF=()=>{},cbS=()=>{},done=new Set(),endWait=null,failed=null;
+ function mk(){const r=new SR();r.continuous=true;r.interimResults=true;r.lang=navigator.language||'en-US';done=new Set();
+  r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(res.isFinal){if(!done.has(i)){done.add(i);cbF({text:res[0].transcript.trim()})}}else interim+=res[0].transcript}cbP({text:interim.trim()})};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;failed={code:'not_granted'}}else if(e.error==='audio-capture'){want=false;failed={code:'no_mic'}}};
+  r.onend=()=>{if(want){try{rec=mk();rec.start();return}catch(x){want=false}}cbS({state:'idle',reason:failed?failed.code:'stopped'});if(endWait){endWait();endWait=null}};
+  return r}
+ return {onPartial:f=>cbP=f,onFinal:f=>cbF=f,onState:f=>cbS=f,
+  start(){failed=null;want=true;return new Promise((res,rej)=>{try{rec=mk();let ok=false;const o=rec.onerror;rec.onerror=e=>{o(e);if(!ok&&failed)rej(failed)};rec.onstart=()=>{ok=true;cbS({state:'listening'});res()};rec.start()}catch(e){want=false;rej({code:'error'})}})},
+  stop(){want=false;return new Promise(res=>{if(!rec){res();return}endWait=res;try{rec.stop()}catch(e){res()}setTimeout(res,1500)})}}}
+const PRICE={'claude-haiku-5-5':[0.1,0.5],'claude-sonnet-5-5':[2,10],'claude-opus-5-5':[4,20]};
+let lastUsage=null;
+function makeSample(){
+ async function call(input){const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+  let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':P.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:P.model||'claude-haiku-5-5',max_tokens:2000,messages})})}catch(e){throw {code:'offline'}}
+  if(r.status===401||r.status===403)throw {code:'bad_key'};if(r.status===429||r.status===529)throw {code:'rate_limited'};
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw {code:'api',msg:m}}
+  const j=await r.json();lastUsage=j.usage||null;return {text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')}}
+ const f=input=>call(input);
+ f.json=async input=>{const r=await call(input);const m=r.text.match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){return null}};
+ return f}
+function setAI(){sample=P.apiKey?makeSample():null;renderTok()}
+async function boot(){
+ try{const L=JSON.parse(localStorage.getItem(LKEY)||'null');if(L){P={...P,...L.P};SESS=L.SESS||[]}}catch(e){}
+ dict=makeDictation();
+ if(dict){dict.onPartial(({text})=>dictSink&&dictSink.partial(text));dict.onFinal(({text})=>dictSink&&dictSink.final(text||''));dict.onState(({state,reason})=>dictSink&&dictSink.state(state,reason))}
+ setAI();setMode();
+ $('foot').textContent='Your progress is saved on this phone. Back it up with “Copy my data” now and then.';
+ applyFreezes();renderAll();
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* tokens */
+const usedToday=()=>P.tok[today()]||0;
+function addTokens(n){const d=today();P.tok[d]=(P.tok[d]||0)+n;const ks=Object.keys(P.tok).sort();while(ks.length>30)delete P.tok[ks.shift()];saveProfile();renderTok()}
+function budgetOk(){return usedToday()<P.budget||P.overDay===today()}
+function renderTok(){const u=usedToday(),b=P.budget,f=Math.min(u/b,1);const c=f>=1?'var(--bad)':f>.8?'var(--warn)':'var(--sage)';
+ $('tokRing').setAttribute('stroke-dasharray',`${f*88} 88`);$('tokRing').setAttribute('stroke',c);$('tokTxt').textContent=`${fmtK(u)}/${fmtK(b)}`;
+ $('tokBig').textContent=`${u.toLocaleString()} of ${b.toLocaleString()} tokens`;
+ $('tokNote').textContent=f>=1?(P.overDay===today()?'Over budget, and you’ve allowed extra today.':'Budget reached for today. AI features rest until tomorrow unless you allow more below.'):f>.8?'Getting close to today’s budget.':`You’re well within range. That’s room for about ${Math.max(0,Math.floor((b-u)/1500))} coach requests or ${Math.max(0,Math.floor((b-u)/9000))} role-plays today.`;
+ const days=[...Array(7)].map((_,i)=>addDays(today(),i-6)),mx=Math.max(b,...days.map(d=>P.tok[d]||0));
+ $('bars7').innerHTML=days.map(d=>`<i class="${d===today()?'t':''}" style="height:${((P.tok[d]||0)/mx*100).toFixed(1)}%" title="${d}: ${P.tok[d]||0} tokens"></i>`).join('');
+ $('bars7l').innerHTML=days.map(d=>{const [y,m,dd]=d.split('-').map(Number);return `<span>${new Date(y,m-1,dd).toLocaleDateString([], {weekday:'narrow'})}</span>`}).join('');
+ $('budBtns').innerHTML=[[10000,'Light 10k'],[30000,'Normal 30k'],[60000,'Heavy 60k'],[120000,'Max 120k']].map(([v,l])=>`<button class="${P.budget===v?'pri':'ghost'}" data-bud="${v}">${l}</button>`).join('');
+ $('overOk').checked=P.overDay===today();$('autoCoach').checked=!!P.autoCoach;
+ const c7=days.reduce((a,d)=>a+(P.cost[d]||0),0);$('keyState').textContent=P.apiKey?`Connected. About $${(P.cost[today()]||0).toFixed(3)} today, $${c7.toFixed(2)} this week.`:'No key yet, so AI features are off.';$('model').value=P.model||'claude-haiku-5-5';$('apiKey').value=P.apiKey?'••••••••'+P.apiKey.slice(-4):''}
+async function ask(input,opts={},json=false){
+ if(!sample)throw {code:'no_ai'};if(!budgetOk())throw {code:'budget'};
+ const inC=typeof input==='string'?input.length:input.reduce((a,m)=>a+m.content.length,0);
+ lastUsage=null;const r=json?await sample.json(input,opts):await sample(input,opts);
+ const outC=json?JSON.stringify(r||'').length:((r&&r.text)||'').length;
+ if(lastUsage){const u=lastUsage,pr=PRICE[P.model]||PRICE['claude-haiku-5-5'],d=today();P.cost[d]=(P.cost[d]||0)+((u.input_tokens||0)*pr[0]+(u.output_tokens||0)*pr[1])/1e6;
+  const ks=Object.keys(P.cost).sort();while(ks.length>30)delete P.cost[ks.shift()];addTokens((u.input_tokens||0)+(u.output_tokens||0))}
+ else addTokens(Math.ceil((inC+outC)/4)+150);return r}
+function aiErr(e){if(e&&e.code==='budget'){toast('Today’s token budget is used up. Tap the token meter to adjust.');return}
+ if(e&&e.code==='not_granted'){sample=null;toast('AI wasn’t allowed, so I’ll stick to the free scores.');return}
+ if(e&&e.code==='bad_key'){toast('Your API key was refused. Check it in the token meter.');return}
+ if(e&&e.code==='offline'){toast('No connection right now. Scores still work offline.');return}
+ toast(e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':'The AI couldn’t answer this time.'+(e&&e.msg?' ('+e.msg.slice(0,80)+')':''))}
+
+/* streaks, xp */
+function streak(){let d=today(),n=0;if(!P.days[d]&&!P.frozen[d])d=addDays(d,-1);while(P.days[d]||P.frozen[d]){n++;d=addDays(d,-1)}return n}
+function applyFreezes(){const act=Object.keys(P.days).filter(k=>P.days[k]>0).sort();if(!act.length)return;const last=act[act.length-1],y=addDays(today(),-1);
+ let gap=[],d=addDays(last,1);while(d<=y){if(!P.frozen[d])gap.push(d);d=addDays(d,1)}
+ if(gap.length&&gap.length<=P.freezes){gap.forEach(g=>P.frozen[g]=true);P.freezes-=gap.length;saveProfile();toast('A streak freeze kept your streak safe.')}}
+const need=l=>50*l*(l+1);const lvlAt=xp=>{let l=0;while(xp>=need(l+1))l++;return l};
+function renderBar(){const n=P.days[today()]||0;$('streak').textContent=streak();$('goaltxt').textContent=`${Math.min(n,3)}/3`;renderTheme()}
+const isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
+function renderTheme(){$('themeBtn').innerHTML=isDark()?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';$('themeBtn').setAttribute('aria-label',isDark()?'Switch to day':'Switch to night')}
+function commit(s,baseXp){
+ const d=today(),before=P.days[d]||0;P.days[d]=before+1;let xp=baseXp,notes=[];
+ if(before+1===3){xp+=20;notes.push('daily goal +20');P.goalDays[d]=true}
+ const st=streak();if(before===0&&st>0&&st%7===0&&P.freezes<3){P.freezes++;notes.push('earned a streak freeze')}
+ const lv0=lvlAt(P.xp);P.xp+=xp;s.xp=xp;SESS.unshift(s);saveSession(s);
+ const got=checkBadges(s);saveProfile();renderBar();return {xp,notes,got,lvlUp:lvlAt(P.xp)>lv0}}
+function checkBadges(s){const st=streak(),got=[];const give=id=>{if(!P.badges[id]){P.badges[id]=today();got.push(BADGES.find(b=>b.id===id).n)}};
+ if(SESS.length)give('first');if((P.days[today()]||0)>=3)give('goal');if(st>=3)give('s3');if(st>=7)give('s7');if(st>=30)give('s30');
+ if(s.wpm&&s.secs>=45&&s.fillers===0)give('clean');if(s.wpm>=130&&s.wpm<=170)give('pace');if(s.score>=80&&s.drill!=='tone')give('eighty');
+ if(s.beat)give('rerun');if(s.drill&&s.drill.startsWith('fw-'))give('fw');if(s.drill==='rp-int')give('rp');if(s.drill==='rp-fac')give('fac');
+ if(s.drill==='tone')give('tone');if(s.drill==='tone'&&s.pitchSd>=3)give('lively');if(SESS.length>=50)give('t50');
+ if(Object.values(P.res).filter(v=>v===2).length>=5)give('reader');return got}
+function gainHtml(g){return g?`<div style="margin-top:8px"><span class="xpgain">+${g.xp} XP</span> <span class="small">${esc(g.notes.join(' · '))}</span></div>${g.got.length?`<p><b>New badge:</b> ${esc(g.got.join(', '))}</p>`:''}${g.lvlUp?`<p><b>Level up!</b> You’re now ${esc(LEVELS[Math.min(lvlAt(P.xp),LEVELS.length-1)])}.</p>`:''}`:''}
+
+/* text analysis */
+const FILL=/\b(u+m+|u+h+|e+r+m*|a+h+|h+m+|you know|i mean|basically|literally|actually|totally|okay so|right\?)(?=\W|$)|(^|[.!?]\s+)(so|well),?(?=\s)|(?<!\b(i|you|we|they|would|'d|look|looks|looked|feel|feels|felt|seem|seems|sound|sounds|just|really|don't|didn't|not)\s)\blike\b(?!\s+(this|that|to|a|an|the|it)\b)/gi;
+const HEDGE=/\b(i think|i guess|i feel like|maybe|probably|perhaps|sort of|kind of|a little bit|somewhat|i'm not sure|just)\b/gi;
+const VAGUE=/\b(thing|things|stuff|really|very|pretty|nice|good|a lot|whatever)\b/gi;
+function textStats(t){t=t.trim();const words=t?t.split(/\s+/).length:0;return {words,fm:[...t.matchAll(FILL)].length,hm:[...t.matchAll(HEDGE)].length,vm:[...t.matchAll(VAGUE)].length}}
+function analyze(text,secs,caught){
+ const t=text.trim(),{words,fm,hm,vm}=textStats(t),min=Math.max(secs,1)/60;
+ const fillers=Math.max(fm,caught),fpm=fillers/min,wpm=words/min;
+ const sents=t.split(/[.!?]+/).filter(x=>x.trim()),asl=sents.length>1?words/sents.length:null;
+ const fluency=clamp(100-fpm*12.5),pace=clamp(100-Math.max(0,Math.abs(wpm-150)-20)*1.8);
+ const concision=clamp(100-(words?hm/words*100:0)*9-(words?vm/words*100:0)*5-(asl&&asl>24?(asl-24)*3:0));
+ const tf={};for(const m of t.matchAll(FILL)){const k=m[0].replace(/^[.!?]?\s*/,'').toLowerCase().replace(/[,?]/g,'').trim();tf[k]=(tf[k]||0)+1}
+ const top=Object.entries(tf).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ return {words,wpm:Math.round(wpm),fillers,detected:fm,caught,fpm:+fpm.toFixed(1),hedges:hm,hpw:words?+(hm/words*100).toFixed(1):0,vague:vm,asl:asl?Math.round(asl):null,top,stalls,sub:{fluency:Math.round(fluency),pace:Math.round(pace),concision:Math.round(concision)}}}
+function highlight(t){let out='',i=0;const marks=[];
+ for(const [re,c] of [[FILL,'f'],[HEDGE,'h'],[VAGUE,'v']])for(const m of t.matchAll(re)){const lead=m[0].match(/^[.!?]?\s*/)[0].length;marks.push([m.index+lead,m.index+m[0].length,c])}
+ marks.sort((a,b)=>a[0]-b[0]);for(const [s,e,c] of marks){if(s<i)continue;out+=esc(t.slice(i,s))+`<mark class="${c}">${esc(t.slice(s,e))}</mark>`;i=e}
+ return out+esc(t.slice(i))}
+const col=v=>v>=75?'var(--sage)':v>=50?'var(--warn)':'var(--bad)';
+const meter=(l,v,val)=>`<div class="m"><span>${l}</span><div class="t"><i style="width:${clamp(v)}%;background:${col(v)}"></i></div><b>${val}</b></div>`;
+const dial=(v,size=108)=>`<svg class="dial" style="width:${size}px;height:${size}px" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="48" fill="none" stroke="${col(v)}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${v/100*301.6} 302" transform="rotate(-90 60 60)"/><text x="60" y="70" text-anchor="middle" font-size="30" font-weight="600" fill="currentColor" font-family="Fredoka">${v}</text></svg>`;
+
+/* practice */
+let drill=DRILLS[0],fwDrill=null,prompt='',live=false,t0=0,tick=null,caught=0,finals='',partial='',last=null,rerunOf=null,lastGain=null,coaching=false,pendingSecs=0,stalls=0,lastHeard=0,replay=null;
+const allDrills=()=>fwDrill?[fwDrill,...DRILLS]:DRILLS;
+function pickPrompt(){const ps=drill.prompts.filter(p=>p!==prompt);prompt=ps[Math.floor(Math.random()*ps.length)]||drill.prompts[0];renderPrompt()}
+const fmt=s=>{const n=Math.abs(Math.round(s));return (s<0?'+':'')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
+function renderPrompt(){$('pkind').textContent=`${drill.name} · ${drill.secs} seconds`;$('ptext').textContent=prompt;$('pgoal').textContent=drill.goal;$('timer').textContent=fmt(drill.secs);$('tring').setAttribute('stroke-dasharray','0 377')}
+function renderDrills(){$('drills').innerHTML=allDrills().map(d=>`<button data-d="${d.id}" class="${d===drill?'on':''}">${esc(d.name)}</button>`).join('')}
+const liveOn=()=>!!dict&&!P.forceType;
+function micStatus(){$('kbHelp').style.display=liveOn()||dict?'none':'block'}
+function setMode(){micStatus();if(live)return;$('mode').textContent=liveOn()?(focusLine()||'Tap and talk. I’ll listen.'):'Tap Speak, then use your keyboard’s mic.';
+ const sw=$('modeSwitch');if(sw){sw.style.display=dict&&P.forceType?'inline-flex':'none';sw.textContent='Use live listening again'}}
+function teleRender(){$('tele').innerHTML=(finals||partial)?highlight(finals)+(partial?` <span class="p">${esc(partial)}</span>`:''):'<span class="p">Listening…</span>'}
+let useLive=false,heard=false,watchdog=null;
+function fallbackBox(msg){$('typed').style.display='block';$('mode').textContent=msg;$('tele').innerHTML=`<span class="p">${esc(msg)}</span>`}
+function start(){
+ useLive=liveOn();heard=false;clearTimeout(watchdog);stalls=0;lastHeard=0;
+ const mark=()=>{const n=Date.now();if(lastHeard&&n-lastHeard>2500)stalls++;lastHeard=n};
+ if(useLive){dictSink={partial:t=>{if(t){heard=true;mark()}partial=t;teleRender()},final:t=>{if(t){heard=true;mark();finals=(finals+' '+t).trim()}partial='';teleRender()},
+   state:(s,r)=>{if(live&&s==='idle'&&r!=='stopped')fallbackBox(`Live transcription stopped${r?' ('+r+')':''}. Keep going: tap your keyboard’s mic and dictate in the box below, then tap Stop.`)}};
+  dict.start().catch(e=>{if(!live)return;const c=e&&e.code?e.code:'error';if(c==='not_granted'){toast('Allow the microphone and speech recognition for this app in Settings.')}
+   fallbackBox(`The microphone couldn’t start (${c}). Dictate with your keyboard’s mic or type in the box below, then tap Stop.`)});
+  watchdog=setTimeout(()=>{if(live&&useLive&&!heard){$('mode').textContent='Not hearing words yet. Speak up, or type in the box below.';$('typed').style.display='block'}},7000)}
+ live=true;t0=Date.now();caught=0;finals='';partial='';$('ccount').textContent='0';$('catch').disabled=false;$('typed').value='';
+ $('rec').classList.add('live');$('recbtn').textContent='Done';$('tele').style.display='block';$('catch').style.display='inline-flex';$('mode').textContent=useLive?'Listening… tap Done when you finish.':'Use your keyboard’s mic in the box, then tap Done.';if(replay)$('ref').classList.add('hide');
+ if(useLive){$('typed').style.display='none';teleRender()}else{$('typed').style.display='block';$('tele').innerHTML='<span class="p">Tap the box below, then your keyboard’s mic.</span>'}
+ tick=setInterval(()=>{const el=(Date.now()-t0)/1000,rem=drill.secs-el;$('timer').textContent=fmt(rem);$('timer').classList.toggle('over',rem<0);$('tring').setAttribute('stroke-dasharray',`${Math.min(el/drill.secs,1)*377} 377`)},250)}
+async function stop(){
+ const secs=(Date.now()-t0)/1000;live=false;clearInterval(tick);clearTimeout(watchdog);$('catch').disabled=true;
+ $('rec').classList.remove('live');$('recbtn').textContent='Speak';$('catch').style.display='none';$('ref').classList.remove('hide');setMode();
+ if(useLive){try{await dict.stop()}catch(e){}finals=(finals+' '+partial).trim();partial='';dictSink=null}
+ const typed=$('typed').value.trim(),text=(useLive&&finals?finals+(typed?' '+typed:''):typed);
+ const enough=text.trim().split(/\s+/).filter(Boolean).length>=8;
+ if(!enough){pendingSecs=secs;$('typed').style.display='block';$('fb').style.display='block';$('fbempty').style.display='none';$('fbbody').style.display='block';
+  $('fbbody').innerHTML=`<div class="note x"><h4>${text?'I only caught a few words':'I didn’t catch any words'}</h4><p>You spoke for ${Math.round(secs)} seconds. Type or paste what you said in the box above (or dictate it with your keyboard’s mic), then tap Score. Your time is kept, so your pace stays accurate.</p></div><button class="pri" id="scoretyped" style="margin-top:10px">Score my take</button>${useLive&&!heard?'<p class="small">Live listening didn’t send any words. Check Settings › Siri &amp; Dictation, and that this app may use the microphone.</p>':''}`;
+  if(text&&!typed)$('typed').value=text;return}
+ finish(text,secs)}
+function finish(text,secs){
+ if(text.trim().split(/\s+/).length<8){toast('That one was a bit short to score. Try a few sentences.');return}
+ const a=analyze(text,secs,caught);
+ const s={kind:'session',ts:Date.now(),date:today(),drill:drill.id,prompt,secs:Math.round(secs),target:drill.secs,transcript:text.slice(0,5000),...a,ai:null,rerunOf};
+ s.score=Math.round((a.sub.fluency+a.sub.pace+a.sub.concision)/3);
+ const prev=rerunOf&&SESS.find(x=>x.ts===rerunOf);s.beat=!!(prev&&s.score>prev.score);
+ let xp=10+Math.round(s.score/5);if(s.fillers===0&&s.secs>=45)xp+=10;if(s.beat)xp+=10;
+ last=s;$('tele').innerHTML=highlight(text);lastGain=commit(s,xp);
+ if(s.fillers===0&&s.secs>=45)lastGain.notes.unshift('clean take');if(s.beat)lastGain.notes.unshift('beat your last take');
+ if(replay&&replay.from===rerunOf){const o=SESS.find(x=>x.ts===replay.from);if(o)s.replay={words:[o.words,s.words],fillers:[o.fillers,s.fillers],score:[o.score,s.score]}}replay=null;renderRef();
+ focusCheck(s);if(!P.coach.focus)autoFocus();saveSession(s);saveProfile();
+ renderFeedback(s);renderCoachPick();rerunOf=null;
+ if(sample&&P.autoCoach)runCoach(s)}
+async function runCoach(s){if(coaching)return;coaching=true;renderFeedback(s,true);
+ try{const ai=await coach(s);if(ai){s.ai=ai;applyCoach(s,ai);const a=s.sub;const parts=[a.fluency,a.pace,(a.concision+ai.concision)/2,ai.clarity,ai.structure,ai.precision];s.score=Math.round(parts.reduce((x,y)=>x+y,0)/parts.length);saveSession(s)}}
+ catch(e){aiErr(e)}coaching=false;renderFeedback(s)}
+/* coach memory, focus and hard numbers */
+const METRIC={fpm:{l:'fillers a minute',low:true},hpw:{l:'hedges per 100 words',low:true},asl:{l:'words per sentence',low:true},wpm:{l:'words a minute (130 to 170)',band:true},stalls:{l:'long stalls',low:true},structure:{l:'structure score',ai:true},clarity:{l:'clarity score',ai:true},precision:{l:'precision score',ai:true}};
+function metricVal(s,m){if(!METRIC[m])return null;if(METRIC[m].ai)return s.ai&&s.ai[m]!=null?s.ai[m]:null;return s[m]!=null?s[m]:null}
+function metOk(m,v,t){const M=METRIC[m];if(v==null)return null;if(M.band)return v>=130&&v<=170;return M.low?v<=t:v>=t}
+function focusCheck(s,aiPass){const f=P.coach.focus;if(!f||!s.sub)return;const M=METRIC[f.metric]||{};if(!!M.ai!==!!aiPass)return;
+ const v=metricVal(s,f.metric),ok=metOk(f.metric,v,f.target);if(ok==null)return;
+ f.tries=(f.tries||[]).concat([{ts:s.ts,v,ok}]).slice(-8);s.focus={name:f.name,metric:f.metric,target:f.target,v,ok};
+ const lastTwo=f.tries.slice(-2);if(lastTwo.length===2&&lastTwo.every(x=>x.ok)){P.coach.past=[{name:f.name,done:today(),tries:f.tries.length},...(P.coach.past||[])].slice(0,6);P.coach.focus=null;s.focus.mastered=true}
+ saveProfile();renderCoachPick()}
+function autoFocus(){const r=SESS.filter(x=>x.sub).slice(0,3);if(r.length<2)return;const avg=k=>r.reduce((a,x)=>a+(x[k]||0),0)/r.length;
+ const done=new Set((P.coach.past||[]).slice(0,2).map(x=>x.name));const opts=[];
+ if(avg('fpm')>2)opts.push({name:'Pause instead of filling',metric:'fpm',target:2,drill:'When you feel an “um” coming, close your lips and breathe for a beat.'});
+ if(avg('wpm')>170||avg('wpm')<130)opts.push({name:avg('wpm')>170?'Slow down':'Lift your pace',metric:'wpm',target:150,drill:avg('wpm')>170?'Finish each idea, then take a full breath before the next.':'Keep sentences moving; cut the pauses inside sentences.'});
+ if(avg('hpw')>2)opts.push({name:'Say it plainly',metric:'hpw',target:1.5,drill:'Drop “I think”, “maybe” and “just”. State the point as fact.'});
+ if(avg('asl')>22)opts.push({name:'Shorter sentences',metric:'asl',target:18,drill:'One idea per sentence. Stop, then start the next.'});
+ const f=opts.find(o=>!done.has(o.name));if(f){P.coach.focus={...f,set:Date.now(),tries:[],by:'app'};saveProfile()}}
+function applyCoach(s,ai){if(ai.habit){const h=ai.habit.slice(0,140);P.coach.habits=[h,...(P.coach.habits||[]).filter(x=>x!==h)].slice(0,5)}
+ focusCheck(s,true);const nf=ai.focus;
+ if(nf&&nf.name&&METRIC[nf.metric]){const cur=P.coach.focus;if(!cur||cur.name!==nf.name)P.coach.focus={name:String(nf.name).slice(0,60),metric:nf.metric,target:+nf.target||0,drill:String(nf.drill||'').slice(0,240),set:Date.now(),tries:[],by:'coach'};else if(nf.drill)cur.drill=String(nf.drill).slice(0,240)}
+ saveProfile();renderCoachPick()}
+function hardNumbers(s){const tone=(P.tone||[])[0];
+ return [`Duration ${s.secs}s (target ${s.target}s)`,`${s.words} words, ${s.wpm} words per minute (comfortable range 130 to 170)`,`${s.fillers} fillers = ${s.fpm} per minute${s.top&&s.top.length?' (most used: '+s.top.map(([k,n])=>`"${k}" x${n}`).join(', ')+')':''}${s.caught?`, ${s.caught} self-caught by tapping`:''}`,
+  `${s.hedges} hedges = ${s.hpw} per 100 words`,s.asl?`${s.asl} words per sentence on average`:'',`${s.stalls||0} silences longer than 2.5 seconds`,tone?`Latest tone check (${tone.date}): pitch variety ${tone.pitchSd} semitones, ${tone.ppm} pauses a minute`:''].filter(Boolean).join('\n')}
+function memoryText(){const r=SESS.filter(x=>x.sub&&x.wpm).slice(1,9);const c=P.coach||{};const lines=[];
+ if(r.length){const avg=k=>(r.reduce((a,x)=>a+(+x[k]||0),0)/r.length).toFixed(1);lines.push(`Previous ${r.length} takes average: score ${avg('score')}, ${avg('fpm')} fillers/min, ${avg('wpm')} wpm, ${avg('hpw')} hedges/100 words.`)
+  const tf={};r.forEach(x=>(x.top||[]).forEach(([k,n])=>tf[k]=(tf[k]||0)+n));const t=Object.entries(tf).sort((a,b)=>b[1]-a[1]).slice(0,3);if(t.length)lines.push('Habitual fillers: '+t.map(([k,n])=>`"${k}" (${n})`).join(', ')+'.')}
+ if(c.habits&&c.habits.length)lines.push('Patterns you noted before: '+c.habits.join(' | '));
+ if(c.past&&c.past.length)lines.push('Focuses already mastered: '+c.past.map(x=>x.name).join(', ')+'.');
+ return lines.join('\n')||'First session, no history yet.'}
+function focusLine(){const f=P.coach&&P.coach.focus;return f?`Focus: ${f.name}`:''}
+async function coach(s){
+ const d=allDrills().find(x=>x.id===s.drill)||DRILLS[0];const f=P.coach.focus;
+ const fl=f?`Current focus: "${f.name}" (${METRIC[f.metric].l}${METRIC[f.metric].band?'':', target '+(METRIC[f.metric].low?'at most ':'at least ')+f.target}). Attempts so far: ${(f.tries||[]).map(t=>t.ok?'met':'missed').join(', ')||'none'}.${METRIC[f.metric].ai?' You judge this one in your scores.':` This take: ${metricVal(s,f.metric)}.`}`:'No focus set yet.';
+ const q=`You are a warm, expert speaking coach who remembers this learner. Evaluate one spoken practice take. The transcript is from speech recognition, which often drops "um"/"uh" and punctuation, so trust the measured numbers over the transcript for fillers.
+Drill: ${d.name}. Goal: ${d.goal}
+Prompt: ${s.prompt}
+MEASURED BY THE APP (exact):
+${hardNumbers(s)}
+COACHING MEMORY:
+${memoryText()}
+${fl}
+${s.replay?`This was a replay of their earlier answer after reading a tighter version: words ${s.replay.words[0]} -> ${s.replay.words[1]}, fillers ${s.replay.fillers[0]} -> ${s.replay.fillers[1]}.`:''}
+Transcript: """${s.transcript}"""
+Rules: cite at least one measured number in "fix". Give exactly ONE focus. Keep the current focus if it was missed and has fewer than 4 attempts; otherwise choose the single biggest lever. Focus metric must be one of fpm, hpw, asl, wpm, stalls, structure, clarity, precision; target is a number (wpm: use 150).
+Reply with only JSON: {"clarity":0-100,"structure":0-100,"precision":0-100,"concision":0-100,"strength":"one sentence, quote them if possible","fix":"one concrete change for the next rep","tighter":"their answer rewritten in their voice, answer first, at most 60% of the length","next":"one short instruction for an immediate retry","focus":{"name":"2 to 5 words","metric":"...","target":0,"drill":"one concrete drill for the next take"},"focus_note":"one sentence on how they did on the current focus, or empty","habit":"one recurring pattern across memory and this take, or empty"}. Be kind but honest; 85+ is for genuinely polished speech.`;
+ const r=await ask(q,{},true);if(!r||typeof r!=='object')return null;const n=k=>clamp(Math.round(+r[k]||0));
+ return {clarity:n('clarity'),structure:n('structure'),precision:n('precision'),concision:n('concision'),strength:String(r.strength||''),fix:String(r.fix||''),tighter:String(r.tighter||''),next:String(r.next||''),focus:r.focus&&typeof r.focus==='object'?r.focus:null,focusNote:String(r.focus_note||''),habit:String(r.habit||'')}}
+function renderFeedback(s,thinking){
+ $('fb').style.display='block';$('fbempty').style.display='none';const b=$('fbbody');b.style.display='block';const ai=s.ai;
+ const tip=s.fpm>3?'Fillers are your main lever. Next take, close your lips and pause whenever you feel one coming.':s.wpm>175?'You’re rushing a little. Slow down and breathe after each idea.':s.wpm<120?'Pace is on the slow side. Lift your energy and keep sentences moving.':s.hedges>2?'Try dropping the hedges ("I think", "maybe", "just"). Say your point plainly.':'Lovely mechanics. Now sharpen structure: answer first, then two reasons.';
+ const word=s.score>=85?'Broadcast ready':s.score>=70?'Clear and confident':s.score>=55?'Getting there':'Warming up';
+ b.innerHTML=`<div class="score">${dial(s.score)}<div><div class="disp" style="font-size:22px">${word}</div><div class="small">Articulation score</div>${gainHtml(s===last?lastGain:null)}</div></div>
+ <div class="meters">${meter('Fluency',s.sub.fluency,`${s.fpm}/min`)}${meter('Pace',s.sub.pace,`${s.wpm} wpm`)}${meter('Concision',s.sub.concision,`${s.hedges} hedges`)}
+ ${ai?meter('Clarity',ai.clarity,ai.clarity)+meter('Structure',ai.structure,ai.structure)+meter('Precision',ai.precision,ai.precision):''}</div>
+ <p class="small">${s.fillers} filler${s.fillers===1?'':'s'} (${s.detected} heard, ${s.caught} tapped) · ${s.words} words in ${s.secs}s${s.stalls?` · ${s.stalls} long stall${s.stalls===1?'':'s'}`:''}${s.top&&s.top.length?` · most used: ${s.top.map(([k,n])=>esc(k)+' ×'+n).join(', ')}`:''}</p>
+ ${s.replay?`<div class="cmp"><div><b>${s.replay.words[0]} → ${s.replay.words[1]}</b><span>words</span></div><div><b>${s.replay.fillers[0]} → ${s.replay.fillers[1]}</b><span>fillers</span></div><div><b>${s.replay.score[0]} → ${s.replay.score[1]}</b><span>score</span></div></div>`:''}
+ ${s.focus?`<div class="note ${s.focus.ok?'s':'x'}"><h4>Focus: ${esc(s.focus.name)} ${s.focus.ok?'✓':'· not yet'}</h4><p class="small">${s.focus.mastered?'Met twice in a row. Mastered! A new focus comes next.':`This take: ${s.focus.v} ${esc(METRIC[s.focus.metric].l)}${METRIC[s.focus.metric].band?'':`, target ${METRIC[s.focus.metric].low?'at most':'at least'} ${s.focus.target}`}.`}</p>${ai&&ai.focusNote?`<p>${esc(ai.focusNote)}</p>`:''}</div>`:''}
+ ${ai?`<div class="note s"><h4>What worked</h4><p>${esc(ai.strength)}</p></div><div class="note x"><h4>Try this next</h4><p>${esc(ai.fix)}</p></div><div class="note n"><h4>A tighter version</h4><p>${esc(ai.tighter)}</p><button class="soft" id="replayBtn" style="margin-top:6px">Replay it in your words</button></div>`
+ :`<div class="note x"><h4>Try this next</h4><p>${esc(tip)}</p></div>${thinking?'<p class="small">Pip is reading your take…</p>':sample?`<div class="row" style="margin-top:10px"><button class="soft" id="askcoach">Ask the AI coach</button><span class="small">about 1,500 tokens</span></div>`:'<p class="small">Add your API key in the token meter (top right) for AI coaching. Scores and your focus are free.</p>'}`}
+ <div class="row" style="margin-top:14px"><button class="pri" id="rerun">Run it back</button><button class="ghost" id="nextp">Next prompt</button><button class="ghost" id="edit">Fix transcript</button></div>${ai&&ai.next?`<p class="small">Retry focus: ${esc(ai.next)}</p>`:''}`}
+function renderCoachPick(){const f=P.coach&&P.coach.focus,el=$('focus');
+ if(!f){const n=SESS.filter(x=>x.sub).length;el.innerHTML=n<2?'':'';if(!live)setMode();return}
+ const M=METRIC[f.metric]||{l:''};const tgt=M.band?'Aim for 130 to 170 words a minute':`Target: ${M.low?'at most':'at least'} ${f.target} ${M.l}`;
+ el.innerHTML=`<div class="card focus"><div class="lab">Your focus${f.by==='coach'?' · from your coach':''}</div><h3>${esc(f.name)}</h3><p class="small">${esc(tgt)}. Met twice in a row and it’s mastered.</p>${f.drill?`<p>${esc(f.drill)}</p>`:''}
+  <div class="row" style="justify-content:space-between;margin-top:6px"><div class="dots">${(f.tries||[]).slice(-6).map(t=>`<i class="${t.ok?'y':'n'}" title="${t.v}"></i>`).join('')||'<span class="small">No tries yet</span>'}</div><button class="ghost" data-go="rp" style="min-height:36px;font-size:14px">Test it in a role-play</button></div></div>`;
+ if(!live)setMode()}
+function renderRef(){const el=$('ref');el.innerHTML=replay?`<div class="ref"><b>Replay:</b> read this once, then tap Speak and say it from memory in your own words. It hides while you talk.<p style="margin:6px 0 0">${esc(replay.text)}</p></div>`:''}
+/* role-play */
+let RP=null,rpListening=false;
+function rpRender(){const c=$('chat');c.innerHTML=RP.msgs.map(m=>{if(m.role==='sys')return `<div class="b sys">${m.html}</div>`;
+  if(m.role==='assistant')return `<div class="b ai">${esc(m.content)}</div>`;const st=textStats(m.content);
+  return `<div class="b me">${esc(m.content)}<span class="meta">${st.words} words · ${st.fm} filler${st.fm===1?'':'s'} · ${st.hm} hedge${st.hm===1?'':'s'}</span></div>`}).join('')+(RP.busy?'<div class="typing">typing…</div>':'');
+ $('composer').style.display=RP.done?'none':'grid';$('rpEnd').textContent=RP.done?'Back to role-plays':'End and get feedback';
+ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
+function rpStart(mode,cfg){
+ if(!sample){toast('Role-play needs the AI. Add your API key in the token meter (top right).');renderTok();$('veil').classList.add('on');return}
+ if(!budgetOk()){aiErr({code:'budget'});return}
+ let sys,first,title,sub;
+ if(mode==='int'){const qs=ITYPES[cfg.type];first=`Hi, thanks for coming in. Let’s get started.\n\n${qs[Math.floor(Math.random()*qs.length)]}`;
+  title=`${cfg.type} interview`;sub=`${cfg.style} interviewer · ${cfg.n} questions${cfg.role?' · '+cfg.role:''}`;
+  sys=`You are role-playing a ${cfg.style.toLowerCase()} interviewer in a ${cfg.type} interview${cfg.role?` for a ${cfg.role} role`:''}. The candidate speaks via speech recognition, so ignore missing punctuation. Ask exactly one question per message. After each answer, either ask one short follow-up that probes for specifics (at most one follow-up per question) or move on to the next main question. Keep every message under 50 words and sound like a real person. Never give feedback or coaching during the interview. You will ask ${cfg.n} main questions in total; the first was already asked. After the candidate answers the last one, thank them warmly in one sentence and say the interview is over.`}
+ else{const s=SCEN.find(x=>x.id===cfg.id);first=s.open;title=s.t;sub=`Goal: ${s.goal}`;
+  sys=`You are simulating the participants in a meeting that the user is facilitating. Scenario: ${s.t}. The facilitator's goal: ${s.goal}. Participants: ${s.cast}. Each turn, reply as one to three participants, each line starting with their name and a colon, plus optional short stage directions in parentheses. Keep each turn under 70 words total. Be realistic: if the facilitator uses good moves (clear purpose, inviting quiet people, parking tangents, naming tension, summarising, driving to a decision), participants gradually cooperate; if not, the problem persists. Never break character and never coach the facilitator.`}
+ const F=P.coach&&P.coach.focus,H=(P.coach&&P.coach.habits)||[];
+ if(F||H.length)sys+=` Coaching context (never mention it): the user is practising "${F?F.name:''}"${H.length?` and tends to: ${H.slice(0,3).join('; ')}`:''}. Naturally create moments that test this, for example ${mode==='int'?'a follow-up that asks for a crisp, specific answer':'a participant who rambles or pushes back'}.`;
+ const brief=F?`<b>Coach brief:</b> your focus here is <b>${esc(F.name)}</b>. ${esc(F.drill||'')}`:'';
+ RP={mode,cfg,sys,title,focus:F?F.name:'',msgs:[...(brief?[{role:'sys',html:brief}]:[]),{role:'sys',html:esc(mode==='int'?'The interviewer joins. Answer out loud with the mic, or type.':'You’re the facilitator. Open the meeting when you’re ready.')},{role:'assistant',content:first}],busy:false,turns:0,start:Date.now()};
+ $('rpSetup').style.display='none';$('rpChat').style.display='block';$('rpTitle').textContent=title;$('rpSub').textContent=sub;$('rpIn').value='';rpRender()}
+async function rpSend(){if(!RP||RP.busy||RP.done)return;if(rpListening)await rpMicStop();const t=$('rpIn').value.trim();if(!t)return;
+ RP.msgs.push({role:'user',content:t});$('rpIn').value='';RP.turns++;RP.busy=true;rpRender();
+ const conv=RP.msgs.filter(m=>m.role!=='sys').slice(-14);if(conv[0].role==='user')conv.unshift({role:'assistant',content:'(continuing)'});
+ const input=[{role:'user',content:RP.sys+'\n\n(Role-play begins.)'},...conv.map(m=>({role:m.role,content:m.content}))];
+ try{const r=await ask(input);RP.msgs.push({role:'assistant',content:(r&&r.text||'').trim()||'(no reply)'})}catch(e){aiErr(e)}
+ RP.busy=false;rpRender();
+ const limit=RP.mode==='int'?RP.cfg.n*2:8;if(RP.turns===limit){RP.msgs.push({role:'sys',html:'That’s a natural place to wrap up. Tap <b>End and get feedback</b> when you’re ready.'});rpRender()}}
+async function rpEnd(){if(!RP||RP.busy)return;if(rpListening)await rpMicStop();
+ const userMsgs=RP.msgs.filter(m=>m.role==='user');if(!userMsgs.length){rpReset();return}
+ RP.busy=true;rpRender();
+ const isInt=RP.mode==='int',who=isInt?'Interviewer':'Participants';
+ const transcript=RP.msgs.filter(m=>m.role!=='sys').map(m=>(m.role==='user'?(isInt?'Candidate':'Facilitator'):who)+': '+m.content).join('\n').slice(-9000);
+ const dims=isInt?'Structure, Specificity, Concision, Confidence, Relevance':'Purpose and agenda, Inclusion, Handling tension, Time and focus, Driving to an outcome';
+ const q=`You are an expert ${isInt?'interview':'facilitation'} coach. Score this role-play. ${isInt?'':'Scenario: '+RP.title+'. '}The user's lines came from speech recognition, so ignore punctuation.
+Transcript:
+"""${transcript}"""
+Reply with only JSON: {"overall":0-100,"dims":[{"name":"...","score":0-100,"note":"one short sentence"}] with exactly these five names: ${dims},"strengths":["...","..."],"fixes":["concrete fix","concrete fix"],"best_line":"the user's strongest line, quoted","rewrite_from":"one weak line the user said, quoted","rewrite_to":"how a great ${isInt?'candidate':'facilitator'} would say it","focus_check":"${RP.focus?`one sentence on how they did on their focus: ${RP.focus}`:''}"}. Be warm but honest; 85+ is for genuinely excellent work.`;
+ let sc=null;try{sc=await ask(q,{},true)}catch(e){aiErr(e)}
+ RP.busy=false;
+ if(!sc||typeof sc!=='object'){RP.msgs.push({role:'sys',html:'I couldn’t get a scorecard this time. Tap End and get feedback to try again.'});rpRender();return}
+ RP.done=true;const all=userMsgs.map(m=>m.content).join(' '),st=textStats(all);
+ const overall=clamp(Math.round(+sc.overall||0)),dimsArr=Array.isArray(sc.dims)?sc.dims.slice(0,6):[];
+ const s={kind:'session',ts:Date.now(),date:today(),drill:isInt?'rp-int':'rp-fac',prompt:RP.title,score:overall,words:st.words,fillers:st.fm,hedges:st.hm,fpm:null,wpm:null,secs:Math.round((Date.now()-RP.start)/1000),transcript:transcript.slice(0,5000),
+  ai:{dims:dimsArr.map(d=>({name:String(d.name||''),score:clamp(Math.round(+d.score||0)),note:String(d.note||'')})),strengths:(Array.isArray(sc.strengths)?sc.strengths:[]).map(String).slice(0,3),fixes:(Array.isArray(sc.fixes)?sc.fixes:[]).map(String).slice(0,3),best:String(sc.best_line||''),fc:String(sc.focus_check||''),from:String(sc.rewrite_from||''),to:String(sc.rewrite_to||'')}};
+ const g=commit(s,25+Math.round(overall/5));
+ RP.msgs.push({role:'sys',html:`<div class="score">${dial(overall,92)}<div><div class="disp" style="font-size:20px">${overall>=80?'Excellent session':overall>=65?'Solid session':'Good practice'}</div>${gainHtml(g)}</div></div>
+  <div class="meters">${s.ai.dims.map(d=>meter(esc(d.name),d.score,d.score)).join('')}</div>
+  ${s.ai.dims.map(d=>`<p class="small"><b>${esc(d.name)}:</b> ${esc(d.note)}</p>`).join('')}
+  <div class="note s"><h4>What worked</h4>${s.ai.strengths.map(x=>`<p>${esc(x)}</p>`).join('')}${s.ai.best?`<p class="small">Best line: “${esc(s.ai.best)}”</p>`:''}</div>
+  ${s.ai.fc&&RP.focus?`<div class="note l"><h4>Your focus: ${esc(RP.focus)}</h4><p>${esc(s.ai.fc)}</p></div>`:''}
+  <div class="note x"><h4>Two things to try</h4>${s.ai.fixes.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+  ${s.ai.from?`<div class="note n"><h4>Say it better</h4><p class="small">You said: “${esc(s.ai.from)}”</p><p>Try: “${esc(s.ai.to)}”</p></div>`:''}
+  <p class="small">${st.words} words · ${st.fm} fillers · ${st.hm} hedges across your turns</p>
+  <div class="row"><button class="pri" data-rp="again">Try again</button><button class="ghost" data-rp="new">New role-play</button></div>`});
+ rpRender()}
+function rpReset(){RP=null;$('rpChat').style.display='none';$('rpSetup').style.display='block';window.scrollTo(0,0)}
+function rpMicStart(){if(!dict){toast('Tap the mic on your keyboard to dictate.');$('rpIn').focus();return}
+ dictSink={partial:t=>{$('rpIn').placeholder=t||'Listening…'},final:t=>{if(t)$('rpIn').value=($('rpIn').value+' '+t).trim();$('rpIn').placeholder='Listening…'},state:s=>{if(s==='idle'){rpListening=false;$('rpMic').classList.remove('live');$('rpIn').placeholder='Type, or tap the mic and speak'}}};
+ dict.start().catch(e=>{rpListening=false;$('rpMic').classList.remove('live');if(e&&e.code==='not_granted')dict=null;toast('Microphone unavailable. Use your keyboard’s mic instead.')});
+ rpListening=true;$('rpMic').classList.add('live');$('rpIn').placeholder='Listening…'}
+async function rpMicStop(){try{await dict.stop()}catch(e){}rpListening=false;$('rpMic').classList.remove('live');$('rpIn').placeholder='Type, or tap the mic and speak'}
+function renderRPSetup(){$('iType').innerHTML=Object.keys(ITYPES).map(k=>`<option>${esc(k)}</option>`).join('');
+ $('scenList').innerHTML=SCEN.map(s=>`<div class="card"><h3>${esc(s.t)}</h3><p class="small" style="margin-top:4px"><b>Your goal:</b> ${esc(s.goal)}</p><p class="cast">${esc(s.cast)}</p><button class="pri" data-scen="${s.id}">Facilitate this</button></div>`).join('');
+ $('facKit').innerHTML=FAC_KIT.map(([t,b])=>`<div class="note l"><h4>${esc(t)}</h4><p>${esc(b)}</p></div>`).join('')}
+
+/* tone */
+let passIdx=0;function renderPassage(){$('passage').innerHTML=`<p style="margin:0;font-size:17px">“${esc(PASSAGES[passIdx])}”</p><p class="small" style="margin:6px 0 0">Lift your voice on the important words. Let the pauses breathe.</p>`}
+const yieldUI=()=>new Promise(r=>setTimeout(r,0));
+async function analyzeAudio(file){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Audio analysis isn’t supported in this browser.');
+ const buf=await file.arrayBuffer();const ac=new AC();
+ const ab=await new Promise((res,rej)=>{const p=ac.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});try{ac.close()}catch(e){}
+ const sr0=ab.sampleRate,ch=ab.numberOfChannels,len=Math.min(ab.length,Math.floor(sr0*180));
+ const k=Math.max(1,Math.round(sr0/12000)),sr=sr0/k,n=Math.floor(len/k),x=new Float32Array(n);
+ for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++){let s=0;for(let j=0;j<k;j++)s+=d[i*k+j];x[i]+=s/k/ch}}
+ const W=Math.round(sr*.04),H=Math.round(sr*.02),minL=Math.floor(sr/400),maxL=Math.ceil(sr/70),fr=[];
+ for(let st=0;st+W+maxL+1<n;st+=H){let e0=0;for(let i=0;i<W;i++)e0+=x[st+i]*x[st+i];fr.push({st,t:st/sr,rms:Math.sqrt(e0/W),e0,f:0})}
+ const rs=fr.map(f=>f.rms).sort((a,b)=>a-b),pct=p=>rs[Math.min(rs.length-1,Math.floor(p*rs.length))]||0;
+ const thr=Math.max(pct(.1)*2.5,pct(.95)*.08,.002);
+ for(let fi=0;fi<fr.length;fi++){const f=fr[fi];if(fi%250===0){$('toneState').textContent=`Listening to your recording… ${Math.round(fi/fr.length*100)}%`;await yieldUI()}
+  if(f.rms<thr)continue;const st=f.st,e0=f.e0;let el=0;for(let i=0;i<W;i++)el+=x[st+minL+i]*x[st+minL+i];let best=0,bl=0;
+  for(let L=minL;L<=maxL;L++){let s=0;for(let i=0;i<W;i++)s+=x[st+i]*x[st+i+L];const r=s/Math.sqrt(e0*el+1e-12);if(r>best){best=r;bl=L}el+=x[st+L+W]*x[st+L+W]-x[st+L]*x[st+L]}
+  if(best>.5)f.f=sr/bl}
+ const fv=fr.filter(f=>f.f>0).map(f=>f.f).sort((a,b)=>a-b);if(fv.length<25)throw new Error('I couldn’t hear enough voice. Try a clearer recording of at least 20 seconds.');
+ const med=fv[Math.floor(fv.length/2)];
+ const voiced=fr.map((f,i)=>{if(!f.f)return null;const win=fr.slice(Math.max(0,i-2),i+3).filter(g=>g.f).map(g=>g.f).sort((a,b)=>a-b),v=win[Math.floor(win.length/2)];if(v>med*1.9||v<med/1.9)return null;return {t:f.t,st:12*Math.log2(v/med),db:20*Math.log10(f.rms+1e-9)}}).filter(Boolean);
+ const sd=a=>{const m=a.reduce((p,q)=>p+q,0)/a.length;return Math.sqrt(a.reduce((p,q)=>p+(q-m)**2,0)/a.length)};
+ const sts=voiced.map(v=>v.st),pitchSd=sd(sts),volSd=sd(voiced.map(v=>v.db));
+ const act=fr.map(f=>f.rms>=thr),a0=act.indexOf(true),a1=act.lastIndexOf(true);let pauses=0,longP=0,run=0;
+ for(let i=a0;i<=a1;i++){if(!act[i])run++;else{if(run*.02>=.3){pauses++;longP=Math.max(longP,run*.02)}run=0}}
+ const span=Math.max((a1-a0)*.02,1),ppm=pauses/(span/60),talk=act.slice(a0,a1+1).filter(Boolean).length/Math.max(1,a1-a0+1);
+ const pitchScore=Math.round(pitchSd<1?25:pitchSd<3?25+(pitchSd-1)/2*75:pitchSd<=6.5?100:Math.max(70,100-(pitchSd-6.5)*10));
+ const pauseScore=Math.round(ppm<1?35:ppm<4?35+(ppm-1)/3*65:ppm<=14?100:Math.max(55,100-(ppm-14)*5));
+ const volScore=Math.round(volSd<2?40:volSd<4?40+(volSd-2)/2*60:volSd<=9?100:80);
+ const step=Math.max(1,Math.ceil(voiced.length/500));
+ return {dur:Math.round(len/sr0),pitchSd:+pitchSd.toFixed(1),medHz:Math.round(med),volSd:+volSd.toFixed(1),ppm:+ppm.toFixed(1),longP:+longP.toFixed(1),talk:Math.round(talk*100),
+  scores:{pitch:pitchScore,pause:pauseScore,vol:volScore},score:Math.round(pitchScore*.5+pauseScore*.3+volScore*.2),contour:voiced.filter((_,i)=>i%step===0).map(v=>[+v.t.toFixed(2),+v.st.toFixed(1)])}}
+function drawContour(box,pts,dur){const s=box.querySelector('svg');const draw=()=>{const W=box.clientWidth,H=box.clientHeight,p={l:30,r:8,t:10,b:20};
+ const x=t=>p.l+t/Math.max(dur,1)*(W-p.l-p.r),y=v=>p.t+(1-(clamp(v,-9,9)+9)/18)*(H-p.t-p.b);
+ let g=`<rect x="${p.l}" width="${W-p.l-p.r}" y="${y(3)}" height="${y(-3)-y(3)}" fill="var(--sage)" opacity=".12"/>`;
+ for(const v of [-6,0,6])g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-5}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v>0?'+':''}${v}</text>`;
+ g+=pts.map(([t,v])=>`<circle cx="${x(t).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.2" fill="var(--coral)"/>`).join('');
+ g+=`<text x="${p.l}" y="${H-4}" font-size="11" fill="var(--mute)">0s</text><text x="${W-p.r}" y="${H-4}" text-anchor="end" font-size="11" fill="var(--mute)">${dur}s</text>`;s.innerHTML=g};
+ draw();if(!box._ro){box._ro=new ResizeObserver(()=>box._draw());box._ro.observe(box)}box._draw=draw}
+async function onAudio(file){if(!file)return;$('toneState').textContent='Listening to your recording…';$('toneOut').style.display='none';
+ try{const r=await analyzeAudio(file);$('toneState').textContent='';
+  const s={kind:'session',ts:Date.now(),date:today(),drill:'tone',prompt:'Tone check',score:r.score,pitchSd:r.pitchSd,ppm:r.ppm,volSd:r.volSd,secs:r.dur,fpm:null,wpm:null,fillers:null};
+  const g=commit(s,10);P.tone=[{d:today(),score:r.score,pitchSd:r.pitchSd,ppm:r.ppm,volSd:r.volSd},...(P.tone||[])].slice(0,30);saveProfile();
+  const tips=[];if(r.pitchSd<2.5)tips.push('Your pitch stays quite flat. Pick one key word per sentence and lift it, as if you’re telling a friend good news.');
+  if(r.ppm<3)tips.push('Very few pauses. Add a one-second breath after each idea; it gives listeners time to catch up.');
+  if(r.ppm>15)tips.push('Lots of short pauses. Try speaking in fuller phrases between breaths.');
+  if(r.volSd<3)tips.push('Volume is very even. Lean in a little on important words and soften on asides.');
+  if(r.longP>3)tips.push(`Your longest pause was ${r.longP}s. That can feel like a lost thread; 1 to 2 seconds is plenty.`);
+  if(!tips.length)tips.push('Lovely variety. Your voice moves, breathes and lands. Try it next on a harder topic.');
+  $('toneOut').style.display='block';$('toneOut').innerHTML=`<div class="score">${dial(r.score)}<div><div class="disp" style="font-size:22px">${r.score>=80?'Wonderfully lively':r.score>=60?'Nicely expressive':'A bit flat, easy to fix'}</div><div class="small">Tone score from ${r.dur}s of audio</div>${gainHtml(g)}</div></div>
+   <div class="stat3"><div><b>${r.pitchSd}</b><span>semitones of pitch variety</span></div><div><b>${r.ppm}</b><span>pauses per minute</span></div><div><b>${r.volSd}</b><span>dB volume variation</span></div></div>
+   <div class="meters">${meter('Pitch',r.scores.pitch,r.pitchSd+' st')}${meter('Pauses',r.scores.pause,r.ppm+'/min')}${meter('Volume',r.scores.vol,r.volSd+' dB')}</div>
+   <h4 style="margin-top:14px">Your pitch over time</h4><div class="small">Each dot is your pitch compared with your usual (0). Dots beyond the green band mean an expressive voice.</div><div class="fig" id="contour"><svg></svg></div>
+   ${tips.map(t=>`<div class="note x"><p>${esc(t)}</p></div>`).join('')}
+   <p class="small">Typical speaking pitch about ${r.medHz} Hz · voice active ${r.talk}% of the time · longest pause ${r.longP}s. Lively speakers usually vary pitch by about 3 to 6 semitones.</p>`;
+  drawContour($('contour'),r.contour,r.dur);renderToneHist()}
+ catch(e){$('toneState').textContent=(e&&e.message)||'Sorry, I couldn’t read that file. Try an MP3, M4A or WAV.'}
+ $('audioIn').value=''}
+function renderToneHist(){const t=P.tone||[];$('toneHist').innerHTML=t.length?t.slice(0,8).map(r=>`<div class="hrow"><div><b>${esc(r.d)}</b><div class="small">${r.pitchSd} st pitch · ${r.ppm} pauses/min · ${r.volSd} dB</div></div><b class="sc">${r.score}</b></div>`).join(''):'None yet. Your first check sets your baseline.'}
+
+/* progress */
+function line(id,vals,opt){const box=$(id),s=box.querySelector('svg');const draw=()=>{const W=box.clientWidth,H=box.clientHeight;
+ if(vals.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Two sessions and your trend appears</text>`;return}
+ const p={l:32,r:10,t:12,b:22},lo=opt.lo,hi=Math.max(opt.hi,...vals),x=i=>p.l+i*(W-p.l-p.r)/(vals.length-1),y=v=>p.t+(1-(v-lo)/(hi-lo))*(H-p.t-p.b);
+ let g='';for(const v of opt.ticks)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+ if(opt.band)g+=`<rect x="${p.l}" width="${W-p.l-p.r}" y="${y(opt.band[1])}" height="${y(opt.band[0])-y(opt.band[1])}" fill="var(--sage)" opacity=".13" rx="4"/>`;
+ g+=`<polyline points="${vals.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${opt.c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+ if(opt.avg){const a=vals.map((_,i)=>{const w=vals.slice(Math.max(0,i-4),i+1);return w.reduce((q,r)=>q+r,0)/w.length});g+=`<polyline points="${a.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 5"/>`}
+ g+=`<text x="${p.l}" y="${H-4}" font-size="11" fill="var(--mute)">earlier</text><text x="${W-p.r}" y="${H-4}" text-anchor="end" font-size="11" fill="var(--mute)">latest</text>`;s.innerHTML=g};
+ draw();if(!box._ro){box._ro=new ResizeObserver(()=>box._draw());box._ro.observe(box)}box._draw=draw}
+const dname=id=>id==='rp-int'?'Mock interview':id==='rp-fac'?'Facilitation':id==='tone'?'Tone check':String(id).startsWith('fw-')?String(id).slice(3)+' framework':(DRILLS.find(d=>d.id===id)||{name:id}).name;
+function renderProgress(){const pr=SESS.filter(s=>s.drill!=='tone');const r=pr.slice(0,40).reverse(),w=r.filter(s=>s.wpm),f=r.filter(s=>s.fpm!=null);
+ const idx=pr.slice(0,5),ix=idx.length?Math.round(idx.reduce((a,s)=>a+s.score,0)/idx.length):0,pv=pr.slice(5,10),pix=pv.length?Math.round(pv.reduce((a,s)=>a+s.score,0)/pv.length):null;
+ const longest=(()=>{const ds=Object.keys({...P.days,...P.frozen}).filter(d=>P.days[d]||P.frozen[d]).sort();let b=0,c=0,p=null;for(const d of ds){c=p&&addDays(p,1)===d?c+1:1;b=Math.max(b,c);p=d}return b})();
+ const fl=f.slice(-5),f5=fl.length?(fl.reduce((a,s)=>a+s.fpm,0)/fl.length).toFixed(1):'–';
+ $('ptitle').textContent=pr.length?(pix!=null?`Index ${ix}, ${ix>=pix?'up':'down'} ${Math.abs(ix-pix)} on your previous five`:`Articulation Index ${ix}`):'Your progress';
+ $('kpis').innerHTML=[[ix||'–','Index (last 5)'],[f5,'Fillers/min'],[streak(),'Day streak'],[longest,'Best streak'],[SESS.length,'Sessions'],[P.xp,'Total XP']].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${k[1]}</span></div>`).join('');
+ line('c-score',r.map(s=>s.score),{lo:0,hi:100,ticks:[0,50,100],c:'var(--coral)',avg:true});
+ line('c-fill',f.map(s=>s.fpm),{lo:0,hi:6,ticks:[0,2,4,6],c:'var(--warn)'});
+ line('c-wpm',w.map(s=>s.wpm),{lo:60,hi:220,ticks:[100,150,200],c:'var(--blue)',band:[130,170]});
+ let h='',st=addDays(today(),-(7*18-1));{const [y,m,d]=st.split('-').map(Number);st=addDays(st,-new Date(y,m-1,d).getDay())}
+ for(let d=st;d<=today();d=addDays(d,1)){const n=P.days[d]||0;h+=`<i class="${n?'l'+Math.min(n,3):P.frozen[d]?'fz':''}" title="${d}: ${n}"></i>`}$('heat').innerHTML=h;
+ $('frzline').textContent=`Streak freezes: ${P.freezes} of 3. You earn one every 7 streak days.`;
+ $('badges').innerHTML=BADGES.map(b=>`<div class="badge ${P.badges[b.id]?'got':''}"><b>${esc(b.n)}</b><span>${P.badges[b.id]?'Earned '+esc(P.badges[b.id]):esc(b.d)}</span></div>`).join('');
+ $('hist').innerHTML=SESS.length?SESS.slice(0,40).map(s=>`<div class="hrow"><div><b>${esc(dname(s.drill))}</b> <span class="small">${esc(new Date(s.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span><div class="small">${esc(s.prompt||'')}</div><div class="small">${s.wpm?`${s.wpm} wpm · `:''}${s.fpm!=null?`${s.fpm} fillers/min`:s.fillers!=null?`${s.fillers} fillers`:s.pitchSd!=null?`${s.pitchSd} st pitch variety`:''}</div></div><b class="sc">${s.score}</b></div>`).join(''):'<div class="empty">No sessions yet. Your first one sets the baseline.</div>'}
+
+/* learn */
+let filt='All';const STL=['Save','In progress','Done'];
+function renderFW(){$('fwList').innerHTML=FW.map(f=>`<details class="fw"><summary><span class="ab">${esc(f.k)}</span><span><b>${esc(f.n)}</b><br><span class="small">${esc(f.use)}</span></span></summary><div class="body"><ol class="steps">${f.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol><div class="ex">${esc(f.ex)}</div><div class="row" style="margin-top:10px"><button class="pri" data-fw="${esc(f.k)}">Practise ${esc(f.k)}</button></div></div></details>`).join('')}
+function renderLib(){const types=['All','Podcast','Book','Article','Talk','Paper','Practice idea','To do','Done'];
+ $('filt').innerHTML=types.map(t=>`<button data-f="${t}" class="${t===filt?'on':''}">${t}</button>`).join('');
+ const L=[...P.mine.map(m=>({...m,mine:true})),...CATALOG].filter(r=>filt==='All'||r.type===filt||(filt==='Done'&&P.res[r.id]===2)||(filt==='To do'&&P.res[r.id]===1));
+ $('res').innerHTML=L.length?L.map(r=>{const st=P.res[r.id]||0,u=/^https:\/\//.test(r.url||'')?r.url:'';
+  return `<div class="item"><div><span class="tag">${esc(r.type)}</span>${r.mine?'<span class="tag">Mine</span>':''}<br><h4>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}</h4><p>${esc(r.note)}</p></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><button class="st${st}" data-st="${esc(r.id)}">${STL[st]}${st===2?' ✓':''}</button>${r.mine?`<button class="ghost" data-del="${esc(r.id)}">Remove</button>`:''}</div></div>`}).join(''):'<div class="empty">Nothing here yet.</div>';
+ $('play').innerHTML=PLAYBOOK.map(p=>`<div class="card"><h3>${esc(p.t)}</h3><p>${esc(p.b)}</p><p class="small">${esc(p.c)}</p></div>`).join('')}
+
+/* router + events */
+const VIEWS=['practice','roleplay','tone','progress','learn'];
+function route(){const v=(location.hash||'#practice').slice(1),ok=VIEWS.includes(v)?v:'practice';
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
+ if(ok==='progress')renderProgress();window.scrollTo(0,0)}
+function renderAll(){setMode();renderBar();renderDrills();renderLib();renderCoachPick();renderTok();renderToneHist();renderRef();$('pipTop').innerHTML=pip(30);route()}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
+window.addEventListener('hashchange',route);
+$('recbtn').addEventListener('click',()=>{live?stop():start()});
+$('modeSwitch').addEventListener('click',()=>{if(live)return;P.forceType=!P.forceType;saveProfile();setMode();toast(P.forceType?'Switched to keyboard dictation. Tap Speak, then your keyboard\u2019s mic.':'Switched back to live transcription.')});
+$('catch').addEventListener('click',()=>{caught++;$('ccount').textContent=caught});
+$('shuffle').addEventListener('click',()=>{if(!live)pickPrompt()});
+$('ownbtn').addEventListener('click',()=>{if(live)return;$('ptext').innerHTML='<input id="ownin" placeholder="Type your topic, then Enter" style="color:#3a2a38;background:#fff;border:0">';const i=$('ownin');i.focus();
+ const set=()=>{if(i.value.trim()){prompt=i.value.trim().slice(0,200);renderPrompt()}};i.addEventListener('keydown',e=>{if(e.key==='Enter')set()});i.addEventListener('blur',set)});
+$('drills').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||live)return;drill=allDrills().find(d=>d.id===b.dataset.d);renderDrills();pickPrompt()});
+$('focus').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||live)return;location.hash='#roleplay'});
+$('themeBtn').addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('articulate.theme',t)}catch(e){}renderTheme()});
+$('fbbody').addEventListener('click',e=>{const id=e.target.id;
+ if(id==='scoretyped'){const tx=$('typed').value;if(!tx.trim()){toast('Dictate or type what you said first.');return}finish(tx,pendingSecs)}
+ if(id==='askcoach'&&last)runCoach(last);
+ if(id==='rerun'&&last){rerunOf=last.ts;replay=null;renderRef();toast(last.drill==='cmp'?'Same idea, half the words. You’ve got this.':'Same prompt. Apply the fix.');window.scrollTo({top:0,behavior:'smooth'})}
+ if(id==='replayBtn'&&last&&last.ai){replay={text:last.ai.tighter,from:last.ts};rerunOf=last.ts;renderRef();window.scrollTo({top:0,behavior:'smooth'})}
+ if(id==='nextp'){replay=null;renderRef();pickPrompt();window.scrollTo({top:0,behavior:'smooth'})}
+ if(id==='edit'&&last){$('typed').style.display='block';$('typed').value=last.transcript;if(!$('rescore'))$('fbbody').insertAdjacentHTML('beforeend','<p><button class="pri" id="rescore">Re-score this take</button></p>')}
+ if(id==='rescore'&&last){const tx=$('typed').value,old=last;SESS=SESS.filter(s=>s.ts!==old.ts);P.days[old.date]=Math.max(0,(P.days[old.date]||1)-1);P.xp-=old.xp||0;
+  if(db)db.collection(`data/users/${uid}`).doc('s'+old.ts).delete().catch(()=>{});caught=old.caught;rerunOf=old.rerunOf;$('typed').style.display='none';finish(tx,old.secs)}});
+$('rpSeg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;document.querySelectorAll('#rpSeg button').forEach(x=>x.classList.toggle('on',x===b));$('rpInt').style.display=b.dataset.m==='int'?'block':'none';$('rpFac').style.display=b.dataset.m==='fac'?'block':'none'});
+$('iStart').addEventListener('click',()=>rpStart('int',{type:$('iType').value,role:$('iRole').value.trim().slice(0,60),style:$('iStyle').value,n:+$('iN').value}));
+$('scenList').addEventListener('click',e=>{const b=e.target.closest('[data-scen]');if(b)rpStart('fac',{id:b.dataset.scen})});
+$('rpSend').addEventListener('click',rpSend);
+$('rpIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(hover:hover)').matches){e.preventDefault();rpSend()}});
+$('rpMic').addEventListener('click',()=>{rpListening?rpMicStop():rpMicStart()});
+$('rpEnd').addEventListener('click',()=>{if(RP&&RP.done)rpReset();else rpEnd()});
+$('chat').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b||!RP)return;if(b.dataset.rp==='again'){const {mode,cfg}=RP;rpStart(mode,cfg)}else rpReset()});
+$('newPass').addEventListener('click',()=>{passIdx=(passIdx+1)%PASSAGES.length;renderPassage()});
+$('audioIn').addEventListener('change',e=>onAudio(e.target.files[0]));
+$('learnTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('#learnTabs button').forEach(x=>x.classList.toggle('on',x===b));['fw','lib','play'].forEach(t=>$('l-'+t).style.display=b.dataset.t===t?'block':'none')});
+$('fwList').addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(!b||live)return;const f=FW.find(x=>x.k===b.dataset.fw);
+ fwDrill={id:'fw-'+f.k,name:f.k,secs:f.k==='MMS'?90:60,goal:`${f.n}: ${f.steps.map(s=>s.split(':')[0]).join(' → ')}.`,prompts:f.pr};drill=fwDrill;renderDrills();pickPrompt();location.hash='#practice'});
+$('filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;renderLib()});
+$('res').addEventListener('click',e=>{const s=e.target.closest('[data-st]'),d=e.target.closest('[data-del]');
+ if(s){const id=s.dataset.st,n=((P.res[id]||0)+1)%3;P.res[id]=n;if(n===2){P.xp+=15;toast('Finished! +15 XP');checkBadges({});renderBar()}saveProfile();renderLib()}
+ if(d){P.mine=P.mine.filter(m=>m.id!==d.dataset.del);delete P.res[d.dataset.del];saveProfile();renderLib()}});
+$('addform').addEventListener('submit',e=>{e.preventDefault();const t=$('a-title').value.trim();if(!t)return;
+ P.mine.unshift({id:'m'+Date.now(),title:t.slice(0,200),url:$('a-url').value.trim(),type:$('a-type').value,note:$('a-note').value.trim().slice(0,300)});P.res[P.mine[0].id]=1;
+ ['a-title','a-url','a-note'].forEach(i=>$(i).value='');saveProfile();renderLib();toast('Saved to your library')});
+$('copydata').addEventListener('click',()=>{navigator.clipboard.writeText(JSON.stringify({profile:P,sessions:SESS},null,1)).then(()=>toast('Copied your data')).catch(()=>toast('Copy was blocked by the browser'))});
+$('tokBtn').addEventListener('click',()=>{renderTok();$('veil').classList.add('on')});
+$('sheetClose').addEventListener('click',()=>$('veil').classList.remove('on'));
+$('veil').addEventListener('click',e=>{if(e.target.id==='veil')$('veil').classList.remove('on')});
+$('budBtns').addEventListener('click',e=>{const b=e.target.closest('[data-bud]');if(!b)return;P.budget=+b.dataset.bud;saveProfile();renderTok()});
+$('overOk').addEventListener('change',e=>{P.overDay=e.target.checked?today():'';saveProfile();renderTok()});
+$('autoCoach').addEventListener('change',e=>{P.autoCoach=e.target.checked;saveProfile()});
+$('keySave').addEventListener('click',()=>{const k=$('apiKey').value.trim();if(k&&!k.startsWith('••')){if(!/^sk-ant-/.test(k)){toast('That doesn’t look like an Anthropic key (sk-ant-…)');return}P.apiKey=k}else if(!k)P.apiKey='';P.model=$('model').value;saveProfile();setAI();if(last&&$('fbbody').style.display==='block')renderFeedback(last);toast(P.apiKey?'Saved. AI features are on.':'Key removed.')});
+$('model').addEventListener('change',()=>{P.model=$('model').value;saveProfile()});
+$('importBtn').addEventListener('click',()=>{let d;try{d=JSON.parse($('importBox').value)}catch(e){toast('That text isn’t valid data. Copy it again.');return}
+ if(!d||!d.profile){toast('That doesn’t look like Articulate data.');return}const keep={apiKey:P.apiKey,model:P.model,forceType:false};P={...P,...d.profile,...keep};P.cost=P.cost||{};P.coach=P.coach||{focus:null,habits:[],past:[]};
+ const seen=new Set(SESS.map(x=>x.ts));(d.sessions||[]).forEach(x=>{if(x&&x.ts&&!seen.has(x.ts))SESS.push(x)});SESS.sort((a,b)=>b.ts-a.ts);
+ saveProfile();$('importBox').value='';$('veil').classList.remove('on');renderAll();toast(`Imported ${(d.sessions||[]).length} sessions`)});
+let toneRecObj=null,toneTick=null;
+$('toneRec').addEventListener('click',async()=>{
+ if(toneRecObj){toneRecObj.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording isn’t supported here. Upload a recording instead.');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){toast('Microphone blocked. Allow it in Settings, then try again.');return}
+ const type=MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'');
+ const mr=new MediaRecorder(stream,type?{mimeType:type}:undefined),chunks=[],t0=Date.now();toneRecObj=mr;
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(toneTick);toneRecObj=null;$('toneRec').textContent='● Record';$('toneRec').classList.remove('live');$('toneRecT').textContent='';
+  const secs=(Date.now()-t0)/1000;if(secs<5){toast('That was a bit short. Aim for at least 30 seconds.');return}onAudio(new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}))};
+ mr.start(1000);$('toneRec').textContent='■ Stop';$('toneRec').classList.add('live');
+ toneTick=setInterval(()=>{const e=Math.round((Date.now()-t0)/1000);$('toneRecT').textContent=`Recording ${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}`;if(e>=180)mr.stop()},500)});
+
+renderRPSetup();renderFW();renderPassage();pickPrompt();boot();
+}
+</script>
+</body>
+</html>
