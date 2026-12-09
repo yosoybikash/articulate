@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#fff6ef">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/logo.svg">
 <script>try{const t=localStorage.getItem("articulate.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap">
@@ -185,7 +185,7 @@ details.set{border-top:1px solid var(--line);padding:12px 0}details.set summary{
 </head>
 <body>
 <header class="top"><div class="in">
-  <div class="brand"><span id="pipTop"></span>Articulate</div>
+  <div class="brand"><img id="pipTop" src="icons/logo.svg" alt="" style="border-radius:8px">Articulate</div>
   <span class="pill" title="Day streak"><svg width="15" height="17" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 0c1 3.5 6 5.5 6 10.5A6 6 0 0 1 2 10.5C2 7.5 4 6 4.5 4c1 1.5 1.2 2.6 1.2 3.6C7.2 6 8.4 3.6 8 0z" fill="#f6c25a"/></svg><span id="streak">0</span></span>
   <span class="pill" title="Today's takes"><span id="goaltxt">0/3</span></span>
   <button class="icon" id="themeBtn" aria-label="Switch day or night"></button>
@@ -861,7 +861,7 @@ const VIEWS=['practice','roleplay','tone','progress','learn'];
 function route(){const v=(location.hash||'#practice').slice(1),ok=VIEWS.includes(v)?v:'practice';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
  if(ok==='progress')renderProgress();window.scrollTo(0,0)}
-function renderAll(){setMode();renderBar();renderDrills();renderLib();renderCoachPick();renderTok();renderToneHist();renderRef();$('pipTop').innerHTML=pip(30);route()}
+function renderAll(){setMode();renderBar();renderDrills();renderLib();renderCoachPick();renderTok();renderToneHist();renderRef();0;route()}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
 window.addEventListener('hashchange',route);
 $('recbtn').addEventListener('click',()=>{live?stop():start()});
