@@ -299,7 +299,7 @@ details.set{border-top:1px solid var(--line);padding:12px 0}details.set summary{
 </div></nav>
 
 <div class="veil" id="veil"><div class="sheet" role="dialog" aria-label="Settings">
-  <div class="row" style="justify-content:space-between"><h3>Settings <span class="small">· version 7</span></h3><button class="ghost" id="sheetClose">Close</button></div>
+  <div class="row" style="justify-content:space-between"><h3>Settings <span class="small">· version 8</span></h3><button class="ghost" id="sheetClose">Close</button></div>
   <details class="set" open><summary>AI coach</summary>
   <p class="small">The AI coach, role-plays and fresh prompts use your own Anthropic API key. It stays on this phone and goes only to Anthropic. Scores, tone checks, streaks and progress are free.</p>
   <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..." style="margin-top:6px">
@@ -464,14 +464,14 @@ let lastUsage=null;
 function makeSample(){
  async function once(messages,maxTok){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);let r;
   try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-api-key':P.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-   body:JSON.stringify({model:P.model||'claude-haiku-5-5',max_tokens:maxTok||2000,messages})})}catch(e){clearTimeout(to);throw {code:ac.signal.aborted?'timeout':'offline',retry:true}}
+   body:JSON.stringify({model:P.model||'claude-haiku-5-5',max_tokens:maxTok||2500,thinking:{type:'disabled'},messages})})}catch(e){clearTimeout(to);throw {code:ac.signal.aborted?'timeout':'offline',retry:true}}
   clearTimeout(to);
   if(!r.ok){let m='';try{m=(await r.json()).error.message||''}catch(e){}
    if(r.status===401)throw {code:'bad_key',msg:m};if(r.status===403)throw {code:'forbidden',msg:m};
    if(/credit balance/i.test(m))throw {code:'credit',msg:m};
    if(r.status===429||r.status===529||r.status>=500)throw {code:'rate_limited',msg:m,retry:true};
    throw {code:'api',msg:`(${r.status}) ${m}`}}
-  const j=await r.json();lastUsage=j.usage||null;return {text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),stop:j.stop_reason}}
+  const j=await r.json();lastUsage=j.usage||null;const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');if(!text&&j.stop_reason==='max_tokens')throw {code:'parse'};if(j.stop_reason==='refusal')throw {code:'api',msg:'the model declined this one'};return {text,stop:j.stop_reason}}
  async function call(input,maxTok){const messages=typeof input==='string'?[{role:'user',content:input}]:input;
   try{return await once(messages,maxTok)}catch(e){if(!e.retry)throw e;await new Promise(r=>setTimeout(r,2500));return await once(messages,maxTok)}}
  const f=(input,o)=>call(input,o&&o.maxTok);
@@ -485,7 +485,7 @@ async function boot(){
  setAI();setMode();
  $('foot').textContent='Your progress is saved on this phone. Back it up with “Copy my data” now and then.';
  applyFreezes();renderAll();
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator&&location.protocol==='https:'){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&!live){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
 }
 
 /* tokens */
