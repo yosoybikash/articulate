@@ -299,7 +299,7 @@ details.set{border-top:1px solid var(--line);padding:12px 0}details.set summary{
 </div></nav>
 
 <div class="veil" id="veil"><div class="sheet" role="dialog" aria-label="Settings">
-  <div class="row" style="justify-content:space-between"><h3>Settings <span class="small">· version 8</span></h3><button class="ghost" id="sheetClose">Close</button></div>
+  <div class="row" style="justify-content:space-between"><h3>Settings <span class="small">· version 9</span></h3><button class="ghost" id="sheetClose">Close</button></div>
   <details class="set" open><summary>AI coach</summary>
   <p class="small">The AI coach, role-plays and fresh prompts use your own Anthropic API key. It stays on this phone and goes only to Anthropic. Scores, tone checks, streaks and progress are free.</p>
   <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..." style="margin-top:6px">
@@ -444,7 +444,8 @@ const BADGES=[
 let P={forceType:false,xp:0,badges:{},freezes:0,frozen:{},days:{},res:{},mine:[],goalDays:{},tok:{},budget:30000,overDay:'',autoCoach:false,tone:[],apiKey:'',model:'claude-haiku-5-5',cost:{},coach:{focus:null,habits:[],past:[]},seenP:{},fresh:{}};
 let SESS=[];let db=null,uid=null,sample=null,dict=null,saveChain=Promise.resolve(),dictSink=null;
 const LKEY='articulate.v1';
-function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({P,SESS:SESS.slice(0,300)}))}catch(e){}}
+let booted=false;
+function saveLocal(){if(!booted)return;try{localStorage.setItem(LKEY,JSON.stringify({P,SESS:SESS.slice(0,300)}))}catch(e){}}
 function saveProfile(){saveLocal();if(!db)return;const body=JSON.parse(JSON.stringify(P));
  saveChain=saveChain.then(()=>db.doc(`data/users/${uid}/profile`).set(body)).catch(()=>toast('Could not sync. Kept on this device.'))}
 function saveSession(s){saveLocal();if(!db)return;saveChain=saveChain.then(()=>db.collection(`data/users/${uid}`).doc('s'+s.ts).set(s)).catch(()=>{})}
@@ -480,6 +481,7 @@ function makeSample(){
 function setAI(){sample=P.apiKey?makeSample():null;renderTok()}
 async function boot(){
  try{const L=JSON.parse(localStorage.getItem(LKEY)||'null');if(L){P={...P,...L.P};SESS=L.SESS||[]}}catch(e){}
+ booted=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  dict=makeDictation();
  if(dict){dict.onPartial(({text})=>dictSink&&dictSink.partial(text));dict.onFinal(({text})=>dictSink&&dictSink.final(text||''));dict.onState(({state,reason})=>dictSink&&dictSink.state(state,reason))}
  setAI();setMode();
