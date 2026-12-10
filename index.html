@@ -305,6 +305,7 @@ details.set{border-top:1px solid var(--line);padding:12px 0}details.set summary{
   <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-..." style="margin-top:6px">
   <div class="row" style="margin-top:8px"><select id="model" style="flex:1 1 160px"><option value="claude-haiku-5-5">Haiku 5.5 (cheapest, default)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (sharper)</option><option value="claude-opus-5-5">Opus 5.5 (best, priciest)</option></select><button class="soft" id="keySave">Save</button></div>
   <p class="small" id="keyState"></p>
+  <button class="ghost" id="keyTest" style="min-height:38px;font-size:14px">Test connection</button> <span class="small" id="keyTestR"></span>
   <label class="toggle"><input type="checkbox" id="autoCoach"> Ask the coach automatically after every take</label>
   </details>
   <details class="set"><summary>Usage and cost</summary>
@@ -461,13 +462,19 @@ function makeDictation(){const SR=window.SpeechRecognition||window.webkitSpeechR
 const PRICE={'claude-haiku-5-5':[0.1,0.5],'claude-sonnet-5-5':[2,10],'claude-opus-5-5':[4,20]};
 let lastUsage=null;
 function makeSample(){
- async function call(input){const messages=typeof input==='string'?[{role:'user',content:input}]:input;
-  let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':P.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-   body:JSON.stringify({model:P.model||'claude-haiku-5-5',max_tokens:2000,messages})})}catch(e){throw {code:'offline'}}
-  if(r.status===401||r.status===403)throw {code:'bad_key'};if(r.status===429||r.status===529)throw {code:'rate_limited'};
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw {code:'api',msg:m}}
-  const j=await r.json();lastUsage=j.usage||null;return {text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')}}
- const f=input=>call(input);
+ async function once(messages,maxTok){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);let r;
+  try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-api-key':P.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:P.model||'claude-haiku-5-5',max_tokens:maxTok||2000,messages})})}catch(e){clearTimeout(to);throw {code:ac.signal.aborted?'timeout':'offline',retry:true}}
+  clearTimeout(to);
+  if(!r.ok){let m='';try{m=(await r.json()).error.message||''}catch(e){}
+   if(r.status===401)throw {code:'bad_key',msg:m};if(r.status===403)throw {code:'forbidden',msg:m};
+   if(/credit balance/i.test(m))throw {code:'credit',msg:m};
+   if(r.status===429||r.status===529||r.status>=500)throw {code:'rate_limited',msg:m,retry:true};
+   throw {code:'api',msg:`(${r.status}) ${m}`}}
+  const j=await r.json();lastUsage=j.usage||null;return {text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),stop:j.stop_reason}}
+ async function call(input,maxTok){const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+  try{return await once(messages,maxTok)}catch(e){if(!e.retry)throw e;await new Promise(r=>setTimeout(r,2500));return await once(messages,maxTok)}}
+ const f=(input,o)=>call(input,o&&o.maxTok);
  f.json=async input=>{const r=await call(input);const m=r.text.match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){return null}};
  return f}
 function setAI(){sample=P.apiKey?makeSample():null;renderTok()}
@@ -511,6 +518,8 @@ async function ask(input,opts={},json=false){
 function aiErr(e){if(e&&e.code==='budget'){toast('Today’s token budget is used up. Adjust it in Settings.');return}
  if(e&&e.code==='not_granted'){sample=null;toast('AI wasn’t allowed, so I’ll stick to the free scores.');return}
  if(e&&e.code==='bad_key'){toast('Your API key was refused. Check it in Settings.');return}
+ if(e&&e.code==='credit'){toast('Your Anthropic credit balance is empty. Top up in the Anthropic Console (Billing).');return}
+ if(e&&e.code==='timeout'){toast('The AI took too long. Try again.');return}
  if(e&&e.code==='offline'){toast('No connection right now. Scores still work offline.');return}
  toast(e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':'The AI couldn’t answer this time.'+(e&&e.msg?' ('+e.msg.slice(0,80)+')':''))}
 
@@ -589,7 +598,7 @@ function teleRender(){$('tele').innerHTML=(finals||partial)?highlight(finals)+(p
 let useLive=false,heard=false,watchdog=null;
 function fallbackBox(msg){$('typed').style.display='block';$('mode').textContent=msg;$('tele').innerHTML=`<span class="p">${esc(msg)}</span>`}
 function start(){
- useLive=liveOn();heard=false;clearTimeout(watchdog);stalls=0;lastHeard=0;
+ useLive=liveOn();heard=false;clearTimeout(watchdog);coaching=false;stalls=0;lastHeard=0;
  const mark=()=>{const n=Date.now();if(lastHeard&&n-lastHeard>2500)stalls++;lastHeard=n};
  if(useLive){dictSink={partial:t=>{if(t){heard=true;mark()}partial=t;teleRender()},final:t=>{if(t){heard=true;mark();finals=(finals+' '+t).trim()}partial='';teleRender()},
    state:(s,r)=>{if(live&&s==='idle'&&r!=='stopped')fallbackBox(`Live transcription stopped${r?' ('+r+')':''}. Keep going: tap your keyboard’s mic and dictate in the box below, then tap Stop.`)}};
@@ -623,9 +632,11 @@ function finish(text,secs){
  focusCheck(s);if(!P.coach.focus)autoFocus();saveSession(s);saveProfile();
  renderFeedback(s);renderCoachPick();rerunOf=null;
  if(sample&&P.autoCoach)runCoach(s)}
-async function runCoach(s){if(coaching)return;coaching=true;renderFeedback(s,true);
- try{const ai=await coach(s);if(ai){s.ai=ai;applyCoach(s,ai);const a=s.sub;const parts=[a.fluency,a.pace,(a.concision+ai.concision)/2,ai.clarity,ai.structure,ai.precision];s.score=Math.round(parts.reduce((x,y)=>x+y,0)/parts.length);saveSession(s)}}
- catch(e){aiErr(e)}coaching=false;renderFeedback(s)}
+function aiMsg(e){const c=e&&e.code;return c==='budget'?'Today’s AI limit is reached. You can raise it in Settings › Usage and cost.':c==='bad_key'?'Your API key was refused. Check it in Settings.':c==='credit'?'Your Anthropic credit balance is empty. Add credit in the Anthropic Console under Billing, then try again.':c==='rate_limited'?'Anthropic is busy right now. Wait a minute and try again.':c==='timeout'?'The coach took too long to answer. Try again.':c==='offline'?'No internet connection right now.':c==='forbidden'?'Anthropic refused this request'+(e.msg?': '+e.msg:'.'):c==='parse'?'The coach’s reply came back garbled. Try again.':c==='no_ai'?'Add your API key in Settings first.':'The coach couldn’t answer'+(e&&e.msg?': '+e.msg:'.')}
+async function runCoach(s){if(coaching)return;coaching=true;s.aiErr='';renderFeedback(s,true);
+ try{const ai=await coach(s);if(!ai)throw {code:'parse'};s.ai=ai;applyCoach(s,ai);const a=s.sub;const parts=[a.fluency,a.pace,(a.concision+ai.concision)/2,ai.clarity,ai.structure,ai.precision];s.score=Math.round(parts.reduce((x,y)=>x+y,0)/parts.length);saveSession(s)}
+ catch(e){s.aiErr=aiMsg(e)}
+ finally{coaching=false;if(last===s)renderFeedback(s)}}
 /* coach memory, focus and hard numbers */
 const METRIC={fpm:{l:'fillers a minute',low:true},hpw:{l:'hedges per 100 words',low:true},asl:{l:'words per sentence',low:true},wpm:{l:'words a minute (130 to 170)',band:true},stalls:{l:'long stalls',low:true},structure:{l:'structure score',ai:true},clarity:{l:'clarity score',ai:true},precision:{l:'precision score',ai:true}};
 function metricVal(s,m){if(!METRIC[m])return null;if(METRIC[m].ai)return s.ai&&s.ai[m]!=null?s.ai[m]:null;return s[m]!=null?s[m]:null}
@@ -684,7 +695,7 @@ function renderFeedback(s,thinking){
  ${s.replay?`<div class="cmp"><div><b>${s.replay.words[0]} → ${s.replay.words[1]}</b><span>words</span></div><div><b>${s.replay.fillers[0]} → ${s.replay.fillers[1]}</b><span>fillers</span></div><div><b>${s.replay.score[0]} → ${s.replay.score[1]}</b><span>score</span></div></div>`:''}
  ${s.focus?`<div class="note ${s.focus.ok?'s':'x'}"><h4>Focus: ${esc(s.focus.name)} ${s.focus.ok?'✓':'· not yet'}</h4><p class="small">${s.focus.mastered?'Met twice in a row. Mastered! A new focus comes next.':`This take: ${s.focus.v} ${esc(METRIC[s.focus.metric].l)}${METRIC[s.focus.metric].band?'':`, target ${METRIC[s.focus.metric].low?'at most':'at least'} ${s.focus.target}`}.`}</p>${ai&&ai.focusNote?`<p>${esc(ai.focusNote)}</p>`:''}</div>`:''}
  ${ai?`<div class="note s"><h4>What worked</h4><p>${esc(ai.strength)}</p></div><div class="note x"><h4>Try this next</h4><p>${esc(ai.fix)}</p></div><div class="note n"><h4>A tighter version</h4><p>${esc(ai.tighter)}</p><button class="soft" id="replayBtn" style="margin-top:6px">Replay it in your words</button></div>`
- :`<div class="note x"><h4>Try this next</h4><p>${esc(tip)}</p></div>${thinking?'<p class="small">Pip is reading your take…</p>':sample?`<div class="row" style="margin-top:10px"><button class="soft" id="askcoach">Ask the AI coach</button><span class="small">about 1,500 tokens</span></div>`:'<p class="small">Add your API key in Settings (gear, top right) for AI coaching. Scores and your focus are free.</p>'}`}
+ :`<div class="note x"><h4>Try this next</h4><p>${esc(tip)}</p></div>${s.aiErr&&!thinking?`<div class="note x"><h4>Coach didn’t answer</h4><p>${esc(s.aiErr)}</p></div>`:''}${thinking?'<p class="small">Pip is reading your take…</p>':sample?`<div class="row" style="margin-top:10px"><button class="soft" id="askcoach">${s.aiErr?'Try the coach again':'Ask the AI coach'}</button><span class="small">about 1,500 tokens</span></div>`:'<p class="small">Add your API key in Settings (gear, top right) for AI coaching. Scores and your focus are free.</p>'}`}
  <div class="row" style="margin-top:14px"><button class="pri" id="rerun">Run it back</button><button class="ghost" id="nextp">Next prompt</button><button class="ghost" id="edit">Fix transcript</button></div>${ai&&ai.next?`<p class="small">Retry focus: ${esc(ai.next)}</p>`:''}`}
 function renderCoachPick(){const f=P.coach&&P.coach.focus,el=$('focus');
  if(!f){const n=SESS.filter(x=>x.sub).length;el.innerHTML=n<2?'':'';if(!live)setMode();return}
@@ -911,6 +922,8 @@ $('budBtns').addEventListener('click',e=>{const b=e.target.closest('[data-bud]')
 $('overOk').addEventListener('change',e=>{P.overDay=e.target.checked?today():'';saveProfile();renderTok()});
 $('autoCoach').addEventListener('change',e=>{P.autoCoach=e.target.checked;saveProfile()});
 $('keySave').addEventListener('click',()=>{const k=$('apiKey').value.trim();if(k&&!k.startsWith('••')){if(!/^sk-ant-/.test(k)){toast('That doesn’t look like an Anthropic key (sk-ant-…)');return}P.apiKey=k}else if(!k)P.apiKey='';P.model=$('model').value;saveProfile();setAI();if(last&&$('fbbody').style.display==='block')renderFeedback(last);toast(P.apiKey?'Saved. AI features are on.':'Key removed.')});
+$('keyTest').addEventListener('click',async()=>{if(!sample){$('keyTestR').textContent='Add and save a key first.';return}$('keyTestR').textContent='Testing…';
+ try{const r=await sample('Reply with the single word: ready',{maxTok:10});$('keyTestR').textContent='✓ Working: Anthropic replied “'+(r.text||'').trim().slice(0,20)+'”.'}catch(e){$('keyTestR').textContent='✗ '+aiMsg(e)}});
 $('model').addEventListener('change',()=>{P.model=$('model').value;saveProfile()});
 $('importBtn').addEventListener('click',()=>{let d;try{d=JSON.parse($('importBox').value)}catch(e){toast('That text isn’t valid data. Copy it again.');return}
  if(!d||!d.profile){toast('That doesn’t look like Articulate data.');return}const keep={apiKey:P.apiKey,model:P.model,forceType:false};P={...P,...d.profile,...keep};P.cost=P.cost||{};P.coach=P.coach||{focus:null,habits:[],past:[]};
